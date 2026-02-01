@@ -60,6 +60,7 @@ function RPGStat({ name, value, icon }: { name: string; value: number; icon: str
 export default function BellaCard() {
   const [data, setData] = useState<BellaState | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -76,6 +77,11 @@ export default function BellaCard() {
   }, []);
 
   const handleAction = async (action: string) => {
+    if (!confirmAction) {
+      setConfirmAction(action);
+      return;
+    }
+    setConfirmAction(null);
     setActionLoading(action);
     try {
       await fetch('/api/control', {
@@ -86,6 +92,8 @@ export default function BellaCard() {
     } catch {}
     setTimeout(() => setActionLoading(null), 2000);
   };
+
+  const cancelAction = () => setConfirmAction(null);
 
   const mood = data?.mood || 'idle';
   const config = moodConfig[mood] || moodConfig.idle;
@@ -162,28 +170,52 @@ export default function BellaCard() {
         </div>
 
         {/* Control buttons */}
-        <div className="flex gap-1.5 mt-auto pt-2 border-t border-white/[0.04]">
-          <button 
-            onClick={() => handleAction('restart')}
-            disabled={actionLoading !== null}
-            className="flex-1 text-[10px] font-mono py-1.5 rounded-lg bg-white/[0.05] border border-white/[0.08] text-white/50 hover:text-white/80 hover:bg-white/[0.08] transition-all disabled:opacity-30"
-          >
-            {actionLoading === 'restart' ? '...' : '🔄 Restart'}
-          </button>
-          <button 
-            onClick={() => handleAction('stop')}
-            disabled={actionLoading !== null}
-            className="flex-1 text-[10px] font-mono py-1.5 rounded-lg bg-white/[0.05] border border-white/[0.08] text-white/50 hover:text-[#FF5000]/80 hover:bg-[#FF5000]/10 hover:border-[#FF5000]/20 transition-all disabled:opacity-30"
-          >
-            {actionLoading === 'stop' ? '...' : '⏹ Stop'}
-          </button>
-          <button 
-            onClick={() => handleAction('start')}
-            disabled={actionLoading !== null}
-            className="flex-1 text-[10px] font-mono py-1.5 rounded-lg bg-white/[0.05] border border-white/[0.08] text-white/50 hover:text-[#00C805]/80 hover:bg-[#00C805]/10 hover:border-[#00C805]/20 transition-all disabled:opacity-30"
-          >
-            {actionLoading === 'start' ? '...' : '▶ Start'}
-          </button>
+        <div className="mt-auto pt-2 border-t border-white/[0.04]">
+          {confirmAction ? (
+            <div className="flex flex-col gap-1.5">
+              <div className="text-[10px] font-mono text-center text-amber-400">
+                {confirmAction === 'stop' ? '⚠ Really stop Bella?' : confirmAction === 'restart' ? '🔄 Restart Bella?' : '▶ Start Bella?'}
+              </div>
+              <div className="flex gap-1.5">
+                <button
+                  onClick={() => handleAction(confirmAction)}
+                  className="flex-1 text-[10px] font-mono py-1.5 rounded-lg bg-[#FF5000]/10 border border-[#FF5000]/30 text-[#FF5000] hover:bg-[#FF5000]/20 transition-all"
+                >
+                  Yes, {confirmAction}
+                </button>
+                <button
+                  onClick={cancelAction}
+                  className="flex-1 text-[10px] font-mono py-1.5 rounded-lg bg-white/[0.05] border border-white/[0.08] text-white/50 hover:text-white/80 hover:bg-white/[0.08] transition-all"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex gap-1.5">
+              <button 
+                onClick={() => handleAction('restart')}
+                disabled={actionLoading !== null}
+                className="flex-1 text-[10px] font-mono py-1.5 rounded-lg bg-white/[0.05] border border-white/[0.08] text-white/50 hover:text-white/80 hover:bg-white/[0.08] transition-all disabled:opacity-30"
+              >
+                {actionLoading === 'restart' ? '✓ Done' : '🔄 Restart'}
+              </button>
+              <button 
+                onClick={() => handleAction('stop')}
+                disabled={actionLoading !== null}
+                className="flex-1 text-[10px] font-mono py-1.5 rounded-lg bg-white/[0.05] border border-white/[0.08] text-white/50 hover:text-[#FF5000]/80 hover:bg-[#FF5000]/10 hover:border-[#FF5000]/20 transition-all disabled:opacity-30"
+              >
+                {actionLoading === 'stop' ? '✓ Done' : '⏹ Stop'}
+              </button>
+              <button 
+                onClick={() => handleAction('start')}
+                disabled={actionLoading !== null}
+                className="flex-1 text-[10px] font-mono py-1.5 rounded-lg bg-white/[0.05] border border-white/[0.08] text-white/50 hover:text-[#00C805]/80 hover:bg-[#00C805]/10 hover:border-[#00C805]/20 transition-all disabled:opacity-30"
+              >
+                {actionLoading === 'start' ? '✓ Done' : '▶ Start'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </GlassPanel>
