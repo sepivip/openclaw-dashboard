@@ -15,26 +15,34 @@ function formatUptime(ms: number) {
 
 export default function UptimeClock() {
   const [birth, setBirth] = useState(DEFAULT_BIRTH);
-  const [elapsed, setElapsed] = useState(Date.now() - DEFAULT_BIRTH);
+  const [elapsed, setElapsed] = useState(0);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
+    setElapsed(Date.now() - DEFAULT_BIRTH);
     fetch('/api/agent').then(r => r.json()).then(data => {
-      if (data.birth) setBirth(new Date(data.birth).getTime());
+      if (data.birth) {
+        const b = new Date(data.birth).getTime();
+        setBirth(b);
+        setElapsed(Date.now() - b);
+      }
     }).catch(() => {});
   }, []);
 
   useEffect(() => {
+    if (!mounted) return;
     const interval = setInterval(() => {
       setElapsed(Date.now() - birth);
     }, 1000);
     return () => clearInterval(interval);
-  }, [birth]);
+  }, [birth, mounted]);
 
   return (
     <div className="flex flex-col items-start">
       <span className="text-[9px] uppercase tracking-wider text-zinc-500">Time Alive</span>
       <span className="text-lg font-[family-name:var(--font-jetbrains-mono)] text-white/80 leading-tight">
-        {formatUptime(elapsed)}
+        {mounted ? formatUptime(elapsed) : '—'}
       </span>
     </div>
   );
