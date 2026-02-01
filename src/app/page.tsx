@@ -28,18 +28,18 @@ export default function Home() {
         <div className="min-h-0 overflow-hidden"><TasksPanel /></div>
         <div className="min-h-0 overflow-hidden"><MemoriesPanel /></div>
 
-        {/* Row 3: Cost+Uptime + Cron + Security (2col) */}
-        <div className="min-h-0 overflow-hidden">
+        {/* Row 3: Cost+Uptime (2col) + Cron + Security */}
+        <div className="col-span-2 min-h-0 overflow-hidden">
           <div className="h-full bg-white/[0.03] border border-white/[0.06] rounded-xl p-5 flex flex-col">
             <div className="mb-3 pb-2 border-b border-white/[0.06] flex items-center justify-between">
-              <h2 className="text-sm font-medium text-white/40 uppercase tracking-wide">Cost & Usage</h2>
+              <h2 className="text-sm font-medium text-white/40 uppercase tracking-wide">💰 Cost & Usage</h2>
               <UptimeClock />
             </div>
             <CostPanel />
           </div>
         </div>
         <div className="min-h-0 overflow-hidden"><CronPanel /></div>
-        <div className="col-span-2 min-h-0 overflow-hidden"><SecurityPanel /></div>
+        <div className="min-h-0 overflow-hidden"><SecurityPanel /></div>
       </main>
     </div>
   );
