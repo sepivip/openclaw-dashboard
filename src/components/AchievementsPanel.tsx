@@ -63,7 +63,7 @@ export default function AchievementsPanel() {
 
       {/* Achievement grid */}
       <div className="flex-1 min-h-0 overflow-y-auto">
-        <div className="grid grid-cols-8 gap-1">
+        <div className="grid grid-cols-10 gap-1">
           {filtered.map(a => {
             const tierColor = TIER_COLORS[a.tier] || '#71717A';
             const isHovered = hoveredId === a.id;

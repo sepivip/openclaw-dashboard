@@ -1,7 +1,6 @@
 import Header from '@/components/Header';
 import BellaCard from '@/components/BellaCard';
 import ActivityPanel from '@/components/ActivityPanel';
-import AgentsPanel from '@/components/AgentsPanel';
 import TradingPanel from '@/components/TradingPanel';
 import MemoriesPanel from '@/components/MemoriesPanel';
 import SecurityPanel from '@/components/SecurityPanel';
@@ -17,14 +16,14 @@ export default function Home() {
       <Header />
       
       <main className="flex-1 min-h-0 p-3 gap-3 grid grid-cols-4 grid-rows-[1.2fr_1fr_0.6fr] overflow-hidden">
-        {/* Row 1: Bella Card + Trading + Activity (2col) */}
+        {/* Row 1: Bella + Terminal + Achievements (2col) */}
         <div className="min-h-0 overflow-hidden"><BellaCard /></div>
-        <div className="min-h-0 overflow-hidden"><TradingPanel /></div>
-        <div className="col-span-2 min-h-0 overflow-hidden"><ActivityPanel /></div>
-
-        {/* Row 2: Terminal + Achievements (2col) + Memories */}
         <div className="min-h-0 overflow-hidden"><TerminalFeed /></div>
         <div className="col-span-2 min-h-0 overflow-hidden"><AchievementsPanel /></div>
+
+        {/* Row 2: Portfolio + Activity (2col) + Memories */}
+        <div className="min-h-0 overflow-hidden"><TradingPanel /></div>
+        <div className="col-span-2 min-h-0 overflow-hidden"><ActivityPanel /></div>
         <div className="min-h-0 overflow-hidden"><MemoriesPanel /></div>
 
         {/* Row 3: Cost+Uptime (2col) + Cron + Security */}
