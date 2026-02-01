@@ -15,7 +15,7 @@ function formatScanTime(isoDate: string | null): string {
   if (!isoDate) return 'Never';
   try {
     const d = new Date(isoDate);
-    return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
   } catch {
     return 'Unknown';
   }
@@ -48,13 +48,10 @@ export default function SecurityPanel() {
 
   if (loading) {
     return (
-      <GlassPanel className="h-full" title="Security" icon="🛡️">
-        <div className="animate-pulse space-y-3">
-          <div className="h-10 bg-white/5 rounded-xl" />
-          <div className="grid grid-cols-2 gap-2">
-            <div className="h-14 bg-white/5 rounded-xl" />
-            <div className="h-14 bg-white/5 rounded-xl" />
-          </div>
+      <GlassPanel className="h-full" title="Security">
+        <div className="space-y-3">
+          <div className="h-8 bg-white/[0.03] rounded" />
+          <div className="h-6 bg-white/[0.03] rounded" />
         </div>
       </GlassPanel>
     );
@@ -62,8 +59,8 @@ export default function SecurityPanel() {
 
   if (error || !data) {
     return (
-      <GlassPanel className="h-full" title="Security" icon="🛡️">
-        <div className="text-red-400 text-xs font-mono">Error loading security data</div>
+      <GlassPanel className="h-full" title="Security">
+        <div className="text-[#FF5000] text-xs">Error loading security data</div>
       </GlassPanel>
     );
   }
@@ -71,76 +68,53 @@ export default function SecurityPanel() {
   const firewallOn = data.firewalls === 'all_on';
   const warningCount = data.warnings?.length || 0;
   const criticalCount = data.warnings?.filter(w => w.toLowerCase().includes('critical')).length || 0;
+  const allClear = warningCount === 0 && criticalCount === 0;
 
   return (
-    <GlassPanel className="h-full" title="Security" icon="🛡️">
-      <div className="space-y-3">
-        {/* Firewall Status */}
-        <div className={`flex items-center justify-between p-2.5 rounded-xl border ${
-          firewallOn
-            ? 'bg-green-500/5 border-green-500/10'
-            : 'bg-red-500/5 border-red-500/10'
-        }`}>
-          <div className="flex items-center gap-2">
-            <span className={`w-2.5 h-2.5 rounded-full ${
-              firewallOn
-                ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)] animate-pulse'
-                : 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]'
-            }`} />
-            <span className={`text-xs font-mono ${firewallOn ? 'text-green-400' : 'text-red-400'}`}>Firewalls</span>
-          </div>
-          <span className={`text-xs font-mono px-2 py-0.5 rounded ${
-            firewallOn
-              ? 'text-green-400/80 bg-green-500/10'
-              : 'text-red-400/80 bg-red-500/10'
-          }`}>{firewallOn ? 'ON' : 'OFF'}</span>
+    <GlassPanel className="h-full flex flex-col" title="Security">
+      <div className="space-y-3 flex-1">
+        {/* Status */}
+        <div className={`text-sm font-medium ${allClear ? 'text-[#00C805]' : 'text-amber-400'}`}>
+          {allClear ? 'All Clear' : `${warningCount} Warning${warningCount !== 1 ? 's' : ''}`}
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 gap-2">
-          <div className="p-2.5 bg-white/[0.02] rounded-xl border border-white/5">
-            <div className="text-[10px] font-mono text-white/30 uppercase tracking-wider">Last Scan</div>
-            <div className="text-sm font-mono text-white/60 mt-1">{formatScanTime(data.lastRun)}</div>
-            <div className="text-[9px] font-mono text-white/20">{formatRelativeScanTime(data.lastRun)}</div>
+        {/* Firewalls */}
+        <div className="text-xs">
+          <span className="text-[#71717A]">Firewalls: </span>
+          <span className={firewallOn ? 'text-[#00C805]' : 'text-[#FF5000]'}>
+            {firewallOn ? 'ON' : 'OFF'}
+          </span>
+        </div>
+
+        {/* Stats */}
+        <div className="flex gap-6">
+          <div>
+            <div className="text-[10px] text-[#3F3F46] uppercase tracking-wider">Last Scan</div>
+            <div className="text-xs font-[family-name:var(--font-jetbrains-mono)] text-[#71717A]">
+              {formatScanTime(data.lastRun)}
+            </div>
+            <div className="text-[9px] text-[#3F3F46]">{formatRelativeScanTime(data.lastRun)}</div>
           </div>
-          <div className="p-2.5 bg-white/[0.02] rounded-xl border border-white/5">
-            <div className="text-[10px] font-mono text-white/30 uppercase tracking-wider">Result</div>
-            <div className={`text-sm font-mono mt-1 ${
-              data.result === 'clean' ? 'text-green-400' : 'text-amber-400'
-            }`}>{data.result}</div>
-          </div>
-          <div className={`p-2.5 rounded-xl border ${
-            warningCount > 0 ? 'bg-amber-500/5 border-amber-500/10' : 'bg-green-500/5 border-green-500/10'
-          }`}>
-            <div className={`text-[10px] font-mono uppercase tracking-wider ${
-              warningCount > 0 ? 'text-amber-400/50' : 'text-green-400/50'
-            }`}>Warnings</div>
-            <div className={`text-sm font-mono mt-1 flex items-center gap-1.5 ${
-              warningCount > 0 ? 'text-amber-400' : 'text-green-400'
-            }`}>
-              <span className={`w-1.5 h-1.5 rounded-full ${
-                warningCount > 0
-                  ? 'bg-amber-400 shadow-[0_0_4px_rgba(245,158,11,0.4)]'
-                  : 'bg-green-400 shadow-[0_0_4px_rgba(34,197,94,0.4)]'
-              }`} />
+          <div>
+            <div className="text-[10px] text-[#3F3F46] uppercase tracking-wider">Warnings</div>
+            <div className={`text-xs font-[family-name:var(--font-jetbrains-mono)] ${warningCount > 0 ? 'text-amber-400' : 'text-[#00C805]'}`}>
               {warningCount}
             </div>
           </div>
-          <div className="p-2.5 bg-green-500/5 rounded-xl border border-green-500/10">
-            <div className="text-[10px] font-mono text-green-400/50 uppercase tracking-wider">Critical</div>
-            <div className="text-sm font-mono text-green-400 mt-1 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400 shadow-[0_0_4px_rgba(34,197,94,0.4)]" />
+          <div>
+            <div className="text-[10px] text-[#3F3F46] uppercase tracking-wider">Critical</div>
+            <div className={`text-xs font-[family-name:var(--font-jetbrains-mono)] ${criticalCount > 0 ? 'text-[#FF5000]' : 'text-[#00C805]'}`}>
               {criticalCount}
             </div>
           </div>
         </div>
 
-        {/* Real Warnings */}
+        {/* Warnings list */}
         {data.warnings && data.warnings.length > 0 && (
-          <div className="text-[10px] font-mono text-white/20 space-y-1">
+          <div className="space-y-1">
             {data.warnings.map((w, i) => (
-              <div key={i} className="flex justify-between">
-                <span className="truncate">⚠ {w}</span>
+              <div key={i} className="text-[10px] text-amber-400/60 truncate">
+                {w}
               </div>
             ))}
           </div>

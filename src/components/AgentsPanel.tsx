@@ -33,15 +33,6 @@ function formatMemory(bytes: number): string {
   return `${mb.toFixed(0)} MB`;
 }
 
-function statusColor(status: string) {
-  switch (status) {
-    case 'online': return { dot: 'bg-green-500 shadow-[0_0_6px_rgba(34,197,94,0.6)]', text: 'text-green-400' };
-    case 'stopped': return { dot: 'bg-red-500 shadow-[0_0_6px_rgba(239,68,68,0.6)]', text: 'text-red-400' };
-    case 'errored': return { dot: 'bg-amber-500 shadow-[0_0_6px_rgba(245,158,11,0.6)]', text: 'text-amber-400' };
-    default: return { dot: 'bg-gray-500', text: 'text-gray-400' };
-  }
-}
-
 export default function AgentsPanel() {
   const [agents, setAgents] = useState<Agent[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,11 +47,11 @@ export default function AgentsPanel() {
 
   if (loading) {
     return (
-      <GlassPanel className="h-full" title="Agents" icon="🤖">
-        <div className="animate-pulse space-y-3">
-          <div className="h-6 bg-white/5 rounded" />
-          <div className="h-6 bg-white/5 rounded" />
-          <div className="h-6 bg-white/5 rounded" />
+      <GlassPanel className="h-full" title="Agents">
+        <div className="space-y-3">
+          <div className="h-6 bg-white/[0.03] rounded" />
+          <div className="h-6 bg-white/[0.03] rounded" />
+          <div className="h-6 bg-white/[0.03] rounded" />
         </div>
       </GlassPanel>
     );
@@ -68,8 +59,8 @@ export default function AgentsPanel() {
 
   if (error) {
     return (
-      <GlassPanel className="h-full" title="Agents" icon="🤖">
-        <div className="text-red-400 text-xs font-mono">Error loading agents</div>
+      <GlassPanel className="h-full" title="Agents">
+        <div className="text-[#FF5000] text-xs">Error loading agents</div>
       </GlassPanel>
     );
   }
@@ -77,42 +68,36 @@ export default function AgentsPanel() {
   const onlineCount = agents.filter(a => a.status === 'online').length;
 
   return (
-    <GlassPanel className="h-full" title="Agents" icon="🤖">
-      <div className="overflow-x-auto">
-        <table className="w-full text-xs font-mono">
+    <GlassPanel className="h-full flex flex-col" title="Agents">
+      <div className="flex-1 overflow-y-auto min-h-0">
+        <table className="w-full text-xs">
           <thead>
-            <tr className="text-white/30 border-b border-white/5">
+            <tr className="text-[#3F3F46] border-b border-white/[0.06]">
               <th className="text-left py-2 font-normal">Name</th>
               <th className="text-left py-2 font-normal">Status</th>
-              <th className="text-left py-2 font-normal">Uptime</th>
               <th className="text-right py-2 font-normal">Memory</th>
-              <th className="text-right py-2 font-normal">Restarts</th>
             </tr>
           </thead>
           <tbody>
-            {agents.map((agent, i) => {
-              const sc = statusColor(agent.status);
-              return (
-                <tr key={i} className="border-b border-white/[0.03] hover:bg-white/[0.02] transition-colors">
-                  <td className="py-2.5 text-white/70 font-medium">{agent.name}</td>
-                  <td className="py-2.5">
-                    <span className="flex items-center gap-1.5">
-                      <span className={`w-2 h-2 rounded-full ${sc.dot} ${agent.status === 'online' ? 'animate-pulse' : ''}`} />
-                      <span className={sc.text}>{agent.status}</span>
-                    </span>
-                  </td>
-                  <td className="py-2.5 text-white/40">{formatUptime(agent.uptime)}</td>
-                  <td className="py-2.5 text-white/30 text-right">{formatMemory(agent.memory)}</td>
-                  <td className="py-2.5 text-white/30 text-right">{agent.restarts}</td>
-                </tr>
-              );
-            })}
+            {agents.map((agent, i) => (
+              <tr key={i} className="border-b border-white/[0.03]">
+                <td className="py-2 text-white/70 font-medium">{agent.name}</td>
+                <td className="py-2">
+                  <span className="flex items-center gap-1.5">
+                    <span className={`w-2 h-2 rounded-full ${agent.status === 'online' ? 'bg-[#00C805]' : 'bg-[#FF5000]'}`} />
+                    <span className={`${agent.status === 'online' ? 'text-[#71717A]' : 'text-[#71717A]'}`}>{agent.status}</span>
+                  </span>
+                </td>
+                <td className="py-2 text-[#3F3F46] text-right font-[family-name:var(--font-jetbrains-mono)]">
+                  {formatMemory(agent.memory)}
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
-      <div className="mt-3 flex items-center justify-between text-[10px] font-mono text-white/20">
-        <span>{onlineCount}/{agents.length} agents online</span>
-        <span>via PM2</span>
+      <div className="mt-3 text-[10px] text-[#3F3F46]">
+        {onlineCount}/{agents.length} online
       </div>
     </GlassPanel>
   );

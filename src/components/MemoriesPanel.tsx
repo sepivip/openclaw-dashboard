@@ -45,13 +45,11 @@ export default function MemoriesPanel() {
 
   if (loading) {
     return (
-      <GlassPanel className="h-full flex flex-col" title="Memories" icon="🧠">
-        <div className="animate-pulse space-y-2">
-          <div className="h-8 bg-white/5 rounded-lg" />
-          <div className="h-5 bg-white/5 rounded" />
-          <div className="h-5 bg-white/5 rounded" />
-          <div className="h-5 bg-white/5 rounded" />
-          <div className="h-5 bg-white/5 rounded" />
+      <GlassPanel className="h-full flex flex-col" title="Memories">
+        <div className="space-y-2">
+          <div className="h-8 bg-white/[0.03] rounded-lg" />
+          <div className="h-5 bg-white/[0.03] rounded" />
+          <div className="h-5 bg-white/[0.03] rounded" />
         </div>
       </GlassPanel>
     );
@@ -59,8 +57,8 @@ export default function MemoriesPanel() {
 
   if (error) {
     return (
-      <GlassPanel className="h-full flex flex-col" title="Memories" icon="🧠">
-        <div className="text-red-400 text-xs font-mono">Error loading memories</div>
+      <GlassPanel className="h-full flex flex-col" title="Memories">
+        <div className="text-[#FF5000] text-xs">Error loading memories</div>
       </GlassPanel>
     );
   }
@@ -68,46 +66,36 @@ export default function MemoriesPanel() {
   const totalSize = files.reduce((acc, f) => acc + f.size, 0);
 
   return (
-    <GlassPanel className="h-full flex flex-col" title="Memories" icon="🧠">
+    <GlassPanel className="h-full flex flex-col" title="Memories">
       {/* Search bar */}
-      <div className="relative mb-3">
-        <svg
-          className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/20"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <circle cx="11" cy="11" r="8" strokeWidth="2" />
-          <path d="M21 21l-4.35-4.35" strokeWidth="2" strokeLinecap="round" />
-        </svg>
+      <div className="mb-3">
         <input
           type="text"
           placeholder="Search memories..."
-          className="w-full bg-white/[0.03] border border-white/5 rounded-lg py-1.5 pl-8 pr-3 text-xs font-mono text-white/50 placeholder-white/20 focus:outline-none focus:border-purple-500/30 focus:bg-white/[0.05] transition-colors"
+          className="w-full bg-white/[0.03] border border-white/[0.06] rounded-lg py-1.5 px-3 text-xs text-white/50 placeholder-white/20 focus:outline-none focus:border-white/[0.12] transition-colors"
           readOnly
         />
       </div>
 
-      <div className="space-y-1 overflow-y-auto max-h-[calc(100%-5rem)] scrollbar-thin scrollbar-thumb-white/10">
+      <div className="space-y-0.5 overflow-y-auto flex-1 min-h-0">
         {files.map((mem, i) => (
           <div
             key={i}
-            className="flex items-center gap-3 py-1.5 px-2 rounded-lg hover:bg-white/[0.02] transition-colors group"
+            className="flex items-center gap-3 py-1.5 px-1 group"
           >
-            <span className="text-purple-400/40 text-xs">📄</span>
             <div className="flex-1 min-w-0">
-              <div className="text-xs font-mono text-white/50 truncate group-hover:text-white/70 group-hover:underline cursor-pointer transition-colors">
+              <div className="text-xs text-white/60 truncate group-hover:text-white/80 cursor-pointer transition-colors">
                 {mem.name}
               </div>
             </div>
-            <span className="text-[10px] font-mono text-white/20 shrink-0">{formatSize(mem.size)}</span>
-            <span className="text-[10px] font-mono text-white/15 shrink-0">{formatRelativeTime(mem.modified)}</span>
+            <span className="text-[10px] font-[family-name:var(--font-jetbrains-mono)] text-[#3F3F46] shrink-0">{formatSize(mem.size)}</span>
+            <span className="text-[10px] text-[#3F3F46] shrink-0">{formatRelativeTime(mem.modified)}</span>
           </div>
         ))}
       </div>
-      <div className="mt-3 flex items-center justify-between text-[10px] font-mono text-white/20">
-        <span>{totalCount} total memories</span>
-        <span>{formatSize(totalSize)} total</span>
+      <div className="mt-3 flex items-center justify-between text-[10px] text-[#3F3F46]">
+        <span>{totalCount} total</span>
+        <span>{formatSize(totalSize)}</span>
       </div>
     </GlassPanel>
   );
