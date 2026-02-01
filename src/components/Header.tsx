@@ -10,6 +10,7 @@ export default function Header() {
       <div className="flex items-center gap-2.5">
         <span className="text-base font-semibold text-white tracking-tight">Bella</span>
         <span className="w-2 h-2 rounded-full bg-[#00C805]" />
+        <span className="text-[10px] font-mono text-white/20 px-1.5 py-0.5 rounded border border-white/[0.06]">v1.0.0</span>
       </div>
       
       <div className="flex items-center gap-2 text-xs text-[#71717A]">
