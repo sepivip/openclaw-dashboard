@@ -4,13 +4,13 @@ import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
 import {
-  BELLA_BIRTH,
+  AGENT_BIRTH,
   WORKSPACE_DIR,
   MEMORY_DIR,
   POSITIONS_PATH,
   TRADES_PATH,
   DASHBOARD_DIR,
-  BELLA_FACE_DIR,
+  AGENT_FACE_DIR,
   PM2_AGENT_NAME,
 } from '@/config';
 
@@ -90,11 +90,11 @@ export async function GET() {
     const achievements: Achievement[] = [];
 
     // === SURVIVAL ===
-    const daysAlive = (Date.now() - BELLA_BIRTH.getTime()) / 86400000;
+    const daysAlive = (Date.now() - AGENT_BIRTH.getTime()) / 86400000;
 
     achievements.push({
       id: 'first-light', name: 'First Light', emoji: '🌟',
-      description: 'Bella was born', category: 'SURVIVAL', tier: 'bronze', unlocked: true,
+      description: 'Agent was born', category: 'SURVIVAL', tier: 'bronze', unlocked: true,
     });
     achievements.push({
       id: 'one-week', name: 'One Week', emoji: '🎂',
@@ -217,7 +217,7 @@ export async function GET() {
     achievements.push({
       id: 'face-reveal', name: 'Face Reveal', emoji: '🎭',
       description: 'Got a Live2D face', category: 'BUILDING', tier: 'gold',
-      unlocked: dirExists(BELLA_FACE_DIR),
+      unlocked: dirExists(AGENT_FACE_DIR),
     });
     achievements.push({
       id: 'self-aware', name: 'Self Aware', emoji: '🤖',

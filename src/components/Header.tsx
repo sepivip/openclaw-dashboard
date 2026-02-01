@@ -9,7 +9,7 @@ export default function Header() {
   const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
 
   useEffect(() => {
-    fetch('/api/bella')
+    fetch('/api/agent')
       .then(r => r.json())
       .then(d => setAgentName(d.name || 'Agent'))
       .catch(() => {});

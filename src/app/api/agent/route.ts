@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { MOCK, mockBella } from '@/mock-data';
+import { MOCK, mockAgent } from '@/mock-data';
 import fs from 'fs';
 import { execSync } from 'child_process';
 import {
-  BELLA_BIRTH,
-  BELLA_FACE_STATE,
+  AGENT_BIRTH,
+  AGENT_FACE_STATE,
   WORKSPACE_DIR,
   MEMORY_DIR,
   POSITIONS_PATH,
@@ -16,12 +16,12 @@ import {
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  if (MOCK) return NextResponse.json(mockBella);
+  if (MOCK) return NextResponse.json(mockAgent);
   try {
     // Read current mood
     let mood = 'idle';
     try {
-      mood = fs.readFileSync(BELLA_FACE_STATE, 'utf-8').trim();
+      mood = fs.readFileSync(AGENT_FACE_STATE, 'utf-8').trim();
     } catch { mood = 'idle'; }
 
     // PM2 data
@@ -56,7 +56,7 @@ export async function GET() {
     } catch { memoryCount = 0; }
 
     // Days alive
-    const daysAlive = Math.floor((Date.now() - BELLA_BIRTH.getTime()) / 86400000);
+    const daysAlive = Math.floor((Date.now() - AGENT_BIRTH.getTime()) / 86400000);
 
     // Trading P/L for LCK stat
     let portfolioPL = 0;
@@ -81,6 +81,7 @@ export async function GET() {
       memoryCount,
       portfolioPL,
       xp: restarts * 10 + memoryCount * 20 + daysAlive * 50,
+      birth: AGENT_BIRTH.toISOString(),
     }, {
       headers: { 'Cache-Control': 'no-store' }
     });

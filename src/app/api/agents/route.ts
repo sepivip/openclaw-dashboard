@@ -24,8 +24,7 @@ export async function GET() {
     return NextResponse.json(
       {
         agents: [
-          { name: 'bella', status: 'unknown', uptime: 0, memory: 0, cpu: 0, restarts: 0, pid: 0 },
-          { name: 'prestocks-bot', status: 'unknown', uptime: 0, memory: 0, cpu: 0, restarts: 0, pid: 0 },
+          { name: 'agent', status: 'unknown', uptime: 0, memory: 0, cpu: 0, restarts: 0, pid: 0 },
         ],
       },
       { headers: { 'Cache-Control': 'no-cache' } }

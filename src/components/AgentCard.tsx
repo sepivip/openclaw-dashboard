@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import GlassPanel from './GlassPanel';
 
-interface BellaState {
+interface AgentState {
   name: string;
   emoji: string;
   mood: string;
@@ -59,15 +59,15 @@ function RPGStat({ name, value, icon }: { name: string; value: number; icon: str
   );
 }
 
-export default function BellaCard() {
-  const [data, setData] = useState<BellaState | null>(null);
+export default function AgentCard() {
+  const [data, setData] = useState<AgentState | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [confirmAction, setConfirmAction] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await fetch('/api/bella', { cache: 'no-store' });
+        const res = await fetch('/api/agent', { cache: 'no-store' });
         setData(await res.json());
       } catch {
         setData(null);
@@ -89,7 +89,7 @@ export default function BellaCard() {
       await fetch('/api/control', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, target: 'bella' }),
+        body: JSON.stringify({ action, target: 'agent' }),
       });
     } catch {}
     setTimeout(() => setActionLoading(null), 2000);
@@ -139,7 +139,7 @@ export default function BellaCard() {
             </div>
             <div>
               <div className="text-sm text-white font-semibold leading-none">{agentName}</div>
-              <div className="text-[10px] text-white/40 italic mt-0.5">AI Companion · Synthetic Girlfriend</div>
+              <div className="text-[10px] text-white/40 italic mt-0.5">AI Companion · Autonomous Agent</div>
             </div>
           </div>
           <div className="text-right flex flex-col items-center">
@@ -153,7 +153,7 @@ export default function BellaCard() {
           <span className="font-medium" style={{ color: config.color }}>
             <span className="text-base mr-1">{config.emoji}</span>{config.label}
           </span>
-          <span className="text-white/50 font-mono text-[11px]">🎂 Born Jan 24, 2026</span>
+          <span className="text-white/50 font-mono text-[11px]">🎂 Day {level}</span>
         </div>
 
         {/* HP / MP / XP bars */}

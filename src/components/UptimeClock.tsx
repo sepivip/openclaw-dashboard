@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-const BELLA_BIRTH = new Date('2026-01-24T03:50:00+04:00').getTime();
+const DEFAULT_BIRTH = new Date('2026-01-01T00:00:00Z').getTime();
 
 function formatUptime(ms: number) {
   if (ms < 0) return '0d 0h 0m 0s';
@@ -14,14 +14,21 @@ function formatUptime(ms: number) {
 }
 
 export default function UptimeClock() {
-  const [elapsed, setElapsed] = useState(Date.now() - BELLA_BIRTH);
+  const [birth, setBirth] = useState(DEFAULT_BIRTH);
+  const [elapsed, setElapsed] = useState(Date.now() - DEFAULT_BIRTH);
+
+  useEffect(() => {
+    fetch('/api/agent').then(r => r.json()).then(data => {
+      if (data.birth) setBirth(new Date(data.birth).getTime());
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setElapsed(Date.now() - BELLA_BIRTH);
+      setElapsed(Date.now() - birth);
     }, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [birth]);
 
   return (
     <div className="flex flex-col items-start">

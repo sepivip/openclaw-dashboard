@@ -1,4 +1,4 @@
-# Bella Dashboard
+# OpenClaw Dashboard
 
 Cyberpunk HUD dashboard for OpenClaw AI agents. Displays real-time agent stats, achievements, trading positions, logs, memories, and more in a full-screen 4x3 glass-morphism grid.
 
@@ -28,7 +28,7 @@ src/
 │   ├── layout.tsx            # Root layout, fonts, dark theme
 │   ├── globals.css           # Scrollbars, keyframe animations
 │   └── api/                  # API routes (GET handlers, force-dynamic)
-│       ├── bella/            # Agent state (mood, stats, XP, uptime)
+│       ├── agent/            # Agent state (mood, stats, XP, uptime)
 │       ├── achievements/     # 30 computed achievements (7 categories)
 │       ├── trading/          # Jupiter bot positions/trades
 │       ├── logs/             # PM2 log tail
@@ -42,7 +42,7 @@ src/
 ├── components/               # All UI panels (client components)
 │   ├── GlassPanel.tsx        # Reusable glass-morphism container
 │   ├── Header.tsx            # Top bar (agent name, status, clock)
-│   ├── BellaCard.tsx         # RPG character card (level, HP/MP/XP, stats)
+│   ├── AgentCard.tsx         # RPG character card (level, HP/MP/XP, stats)
 │   ├── AchievementsPanel.tsx # Battle Pass grid with tooltips
 │   ├── TradingPanel.tsx      # Portfolio table with sparklines
 │   ├── TerminalFeed.tsx      # CRT terminal (green scanlines, live logs)
@@ -62,12 +62,12 @@ src/
 All config lives in `src/config.ts` with env var overrides via `.env.local`. Key variables:
 
 - `OPENCLAW_STATE_DIR` — OpenClaw agent state directory
-- `WORKSPACE_DIR` — Clawd workspace (memory files, tasks.json)
+- `WORKSPACE_DIR` — Workspace (memory files, tasks.json)
 - `TRADING_BOT_DIR` — Jupiter swing-bot data
-- `BELLA_FACE_DIR` — Live2D face state
+- `AGENT_FACE_DIR` — Live2D face state
 - `WALLET_ADDRESS` — Solana wallet for trading panel
-- `BELLA_BIRTH` — Agent birth date (ISO 8601), used for level/uptime
-- `PM2_AGENT_NAME` — PM2 process name (default: `bella`)
+- `AGENT_BIRTH` — Agent birth date (ISO 8601), used for level/uptime
+- `PM2_AGENT_NAME` — PM2 process name (default: `agent`)
 - `MOCK_MODE` — Set `"true"` to use mock data for demos
 
 ## Conventions

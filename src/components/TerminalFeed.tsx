@@ -15,7 +15,7 @@ export default function TerminalFeed() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fetch('/api/bella').then(r => r.json()).then(d => setAgentName((d.name || 'agent').toLowerCase())).catch(() => {});
+    fetch('/api/agent').then(r => r.json()).then(d => setAgentName((d.name || 'agent').toLowerCase())).catch(() => {});
     const fetchLogs = () => {
       fetch('/api/logs')
         .then(res => res.json())

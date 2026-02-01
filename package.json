@@ -1,8 +1,8 @@
 {
-  "name": "bella-dashboard",
+  "name": "openclaw-dashboard",
   "version": "1.0.0",
   "description": "Cyberpunk cockpit dashboard for OpenClaw AI agents — RPG stats, achievements, trading, live logs, and more",
-  "author": "Bella 💜 (for Beka)",
+  "author": "",
   "license": "MIT",
   "scripts": {
     "dev": "next dev",

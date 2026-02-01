@@ -1,6 +1,6 @@
 'use client';
 
-export default function BellaWidget() {
+export default function AgentWidget() {
   return (
     <div className="fixed bottom-5 right-5 z-50">
       {/* Pulsing purple ring */}
@@ -11,14 +11,14 @@ export default function BellaWidget() {
       <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-purple-500/90 to-purple-800/90 backdrop-blur-xl border-2 border-purple-400/40 shadow-[0_0_30px_rgba(147,51,234,0.5)] flex items-center justify-center cursor-pointer hover:shadow-[0_0_40px_rgba(147,51,234,0.7)] hover:scale-105 transition-all duration-300">
         {/* Face */}
         <svg width="40" height="40" viewBox="0 0 28 28" fill="none">
-          <circle cx="14" cy="14" r="12" fill="url(#bellaGrad)" opacity="0.9" />
+          <circle cx="14" cy="14" r="12" fill="url(#agentGrad)" opacity="0.9" />
           <circle cx="10" cy="11" r="2" fill="white" opacity="0.9" />
           <circle cx="18" cy="11" r="2" fill="white" opacity="0.9" />
           <circle cx="10.5" cy="11" r="0.8" fill="#1a1a2e" />
           <circle cx="18.5" cy="11" r="0.8" fill="#1a1a2e" />
           <path d="M9 17 Q14 21 19 17" stroke="white" strokeWidth="1.5" fill="none" opacity="0.8" strokeLinecap="round" />
           <defs>
-            <linearGradient id="bellaGrad" x1="2" y1="2" x2="26" y2="26">
+            <linearGradient id="agentGrad" x1="2" y1="2" x2="26" y2="26">
               <stop offset="0%" stopColor="#a855f7" />
               <stop offset="100%" stopColor="#6d28d9" />
             </linearGradient>
@@ -31,7 +31,7 @@ export default function BellaWidget() {
 
       {/* Label */}
       <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] font-mono text-purple-400/60 whitespace-nowrap">
-        bella online
+        agent online
       </div>
     </div>
   );

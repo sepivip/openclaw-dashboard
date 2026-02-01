@@ -8,7 +8,7 @@ export async function POST(request: Request) {
     const { action, target } = await request.json();
     const { execSync } = require('child_process');
     
-    const allowedTargets = [PM2_AGENT_NAME, 'prestocks-bot', 'bella-face'];
+    const allowedTargets = [PM2_AGENT_NAME];
     const allowedActions = ['start', 'stop', 'restart'];
     
     if (!allowedTargets.includes(target)) {

@@ -8,7 +8,7 @@ export const MOCK = process.env.MOCK_MODE === 'true';
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 const agoMs = (ms: number) => Date.now() - ms;
 
-export const mockBella = {
+export const mockAgent = {
   name: 'Nova',
   emoji: '🤖',
   title: 'AI Companion · Autonomous Agent',
