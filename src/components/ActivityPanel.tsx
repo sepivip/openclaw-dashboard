@@ -1,15 +1,14 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import GlassPanel from './GlassPanel';
 
-const activities = [
-  { type: 'MAIN', text: 'LinkedIn profile rewrite started', time: '12m ago', detail: 'Web3 + AI angle' },
-  { type: 'SPAWN', text: 'bella-dashboard-enhance completed', time: '18m ago', detail: '6 components built' },
-  { type: 'MAIN', text: 'Facebook recovery — support case filed', time: '32m ago', detail: '2 open cases, Meta Verified priority' },
-  { type: 'CRON', text: 'Heartbeat — security scan', time: '45m ago', detail: 'No changes, 0 critical' },
-  { type: 'SPAWN', text: 'bella-dashboard-scaffold completed', time: '1h ago', detail: 'Next.js + Tailwind' },
-  { type: 'MAIN', text: 'Swing bot status check', time: '1h ago', detail: '3 positions, USDC low' },
-  { type: 'CRON', text: 'Daily Build Ideas delivered', time: '3h ago', detail: '5 ideas generated' },
-  { type: 'MAIN', text: 'Session started', time: '4h ago', detail: 'telegram → main' },
-];
+interface Activity {
+  type: string;
+  text: string;
+  detail: string;
+  time: string;
+}
 
 const dotColor: Record<string, string> = {
   MAIN: 'bg-purple-400',
@@ -23,7 +22,26 @@ const textColor: Record<string, string> = {
   SPAWN: 'text-[#00C805]',
 };
 
+function timeAgo(ts: number): string {
+  const diff = Date.now() - ts;
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return 'now';
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  return `${Math.floor(hrs / 24)}d ago`;
+}
+
 export default function ActivityPanel() {
+  const [activities, setActivities] = useState<Activity[]>([]);
+
+  useEffect(() => {
+    fetch('/api/activity')
+      .then(r => r.json())
+      .then(d => setActivities(d.activities || []))
+      .catch(() => {});
+  }, []);
+
   return (
     <GlassPanel className="h-full overflow-hidden flex flex-col" title="Activity">
       <div className="space-y-0.5 overflow-y-auto flex-1 min-h-0">
@@ -32,10 +50,10 @@ export default function ActivityPanel() {
             key={i}
             className="flex items-start gap-3 py-1.5 px-1"
           >
-            <span className={`w-2 h-2 rounded-full ${dotColor[item.type]} shrink-0 mt-1.5`} />
+            <span className={`w-2 h-2 rounded-full ${dotColor[item.type] || 'bg-white/30'} shrink-0 mt-1.5`} />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className={`text-[10px] font-medium uppercase tracking-wide ${textColor[item.type]}`}>
+                <span className={`text-[10px] font-medium uppercase tracking-wide ${textColor[item.type] || 'text-white/40'}`}>
                   {item.type}
                 </span>
                 <span className="text-xs text-white/60 truncate">{item.text}</span>

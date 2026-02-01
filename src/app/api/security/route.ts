@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
+import { MOCK, mockSecurity } from '@/mock-data';
 import fs from 'fs';
 import { SECURITY_STATE_PATH } from '@/config';
 
 export async function GET() {
+  if (MOCK) return NextResponse.json(mockSecurity);
   try {
     const raw = fs.readFileSync(SECURITY_STATE_PATH, 'utf-8');
     const data = JSON.parse(raw);

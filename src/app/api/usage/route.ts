@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { MOCK, mockUsage } from '@/mock-data';
 import fs from 'fs';
 import path from 'path';
 import readline from 'readline';
@@ -39,6 +40,7 @@ async function parseSessionCosts(filePath: string): Promise<{ totalCost: number;
 }
 
 export async function GET() {
+  if (MOCK) return NextResponse.json(mockUsage);
   try {
     let sessionFiles: string[] = [];
     try {

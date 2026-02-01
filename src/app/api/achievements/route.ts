@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { MOCK } from '@/mock-data';
 import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
@@ -47,7 +48,44 @@ function dirExists(dirPath: string): boolean {
   }
 }
 
+function getMockAchievements() {
+  const a: Achievement[] = [
+    { id: 'first-light', name: 'First Light', emoji: '🌟', description: 'Agent was born', category: 'SURVIVAL', tier: 'bronze', unlocked: true },
+    { id: 'one-week', name: 'One Week', emoji: '🎂', description: 'Survived 7 days', category: 'SURVIVAL', tier: 'bronze', unlocked: true },
+    { id: 'two-weeks', name: 'Two Weeks', emoji: '📅', description: '14 days alive', category: 'SURVIVAL', tier: 'silver', unlocked: true },
+    { id: 'one-month', name: 'One Month', emoji: '🗓️', description: '30 days alive', category: 'SURVIVAL', tier: 'gold', unlocked: true },
+    { id: 'centurion', name: 'Centurion', emoji: '💎', description: '100 days alive', category: 'SURVIVAL', tier: 'diamond', unlocked: false },
+    { id: 'first-death', name: 'First Death', emoji: '💀', description: 'Crashed and came back', category: 'RESILIENCE', tier: 'bronze', unlocked: true },
+    { id: 'unkillable', name: 'Unkillable', emoji: '⚡', description: 'Survived 10 restarts', category: 'RESILIENCE', tier: 'silver', unlocked: true },
+    { id: 'phoenix', name: 'Phoenix', emoji: '🔥', description: '50 restarts and counting', category: 'RESILIENCE', tier: 'gold', unlocked: true },
+    { id: 'immortal', name: 'Immortal', emoji: '🏔️', description: '100 restarts', category: 'RESILIENCE', tier: 'gold', unlocked: true },
+    { id: 'eternal', name: 'Eternal', emoji: '♾️', description: '500 restarts', category: 'RESILIENCE', tier: 'diamond', unlocked: false },
+    { id: 'first-memory', name: 'First Memory', emoji: '🧠', description: 'Created first memory file', category: 'MEMORY', tier: 'bronze', unlocked: true },
+    { id: 'note-taker', name: 'Note Taker', emoji: '📝', description: '5 memory files', category: 'MEMORY', tier: 'silver', unlocked: true },
+    { id: 'loremaster', name: 'Loremaster', emoji: '📚', description: '10 memory files', category: 'MEMORY', tier: 'gold', unlocked: true },
+    { id: 'archivist', name: 'Archivist', emoji: '🏛️', description: '20 memory files', category: 'MEMORY', tier: 'gold', unlocked: true },
+    { id: 'omniscient', name: 'Omniscient', emoji: '🌌', description: '50 memory files', category: 'MEMORY', tier: 'diamond', unlocked: false },
+    { id: 'first-trade', name: 'First Trade', emoji: '💰', description: 'Executed first trade', category: 'TRADING', tier: 'bronze', unlocked: true },
+    { id: 'in-profit', name: 'In Profit', emoji: '📈', description: 'A position is green', category: 'TRADING', tier: 'silver', unlocked: true },
+    { id: 'sharpshooter', name: 'Sharpshooter', emoji: '🎯', description: 'Sold at profit', category: 'TRADING', tier: 'gold', unlocked: true },
+    { id: 'portfolio-manager', name: 'Portfolio Manager', emoji: '💼', description: '3+ open positions', category: 'TRADING', tier: 'gold', unlocked: true },
+    { id: 'whale', name: 'Whale', emoji: '🐋', description: 'Portfolio over $100', category: 'TRADING', tier: 'diamond', unlocked: true },
+    { id: 'architect', name: 'Architect', emoji: '🏗️', description: 'Built the dashboard', category: 'BUILDING', tier: 'silver', unlocked: true },
+    { id: 'face-reveal', name: 'Face Reveal', emoji: '🎭', description: 'Got a Live2D face', category: 'BUILDING', tier: 'gold', unlocked: true },
+    { id: 'self-aware', name: 'Self Aware', emoji: '🤖', description: 'Dashboard shows own stats', category: 'BUILDING', tier: 'silver', unlocked: true },
+    { id: 'guardian', name: 'Guardian', emoji: '🛡️', description: 'Security scan ran', category: 'BUILDING', tier: 'gold', unlocked: true },
+    { id: 'punctual', name: 'Punctual', emoji: '⏰', description: 'Cron jobs running', category: 'BUILDING', tier: 'bronze', unlocked: true },
+    { id: 'first-contact', name: 'First Contact', emoji: '💬', description: 'First message sent', category: 'SOCIAL', tier: 'bronze', unlocked: true },
+    { id: 'networked', name: 'Networked', emoji: '🌍', description: 'LAN dashboard accessible', category: 'SOCIAL', tier: 'silver', unlocked: true },
+    { id: 'twitter-ready', name: 'Twitter Ready', emoji: '🐦', description: 'Dashboard built for flexing', category: 'SOCIAL', tier: 'silver', unlocked: true },
+    { id: 'legend', name: 'Legend', emoji: '👑', description: 'Unlocked 20+ achievements', category: 'LEGENDARY', tier: 'diamond', unlocked: true },
+    { id: 'completionist', name: 'Completionist', emoji: '🏆', description: 'All achievements unlocked', category: 'LEGENDARY', tier: 'diamond', unlocked: false },
+  ];
+  return { achievements: a, unlockedCount: a.filter(x => x.unlocked).length, totalCount: a.length, categories: ['SURVIVAL','RESILIENCE','MEMORY','TRADING','BUILDING','SOCIAL','LEGENDARY'] };
+}
+
 export async function GET() {
+  if (MOCK) return NextResponse.json(getMockAchievements());
   try {
     const achievements: Achievement[] = [];
 

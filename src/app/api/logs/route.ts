@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { MOCK, mockLogs } from '@/mock-data';
 import { execSync } from 'child_process';
 import { PM2_AGENT_NAME } from '@/config';
 
@@ -13,6 +14,14 @@ function stripAnsi(str: string): string {
 }
 
 export async function GET() {
+  if (MOCK) {
+    const lines = mockLogs.logs.map(l => ({
+      text: `[${l.source}] ${l.msg}`,
+      type: 'out' as const,
+      timestamp: l.ts,
+    }));
+    return NextResponse.json({ lines });
+  }
   try {
     const raw = execSync(`pm2 logs ${PM2_AGENT_NAME} --lines 15 --nostream 2>&1`, {
       encoding: 'utf-8',

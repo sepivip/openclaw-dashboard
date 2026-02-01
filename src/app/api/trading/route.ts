@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
+import { MOCK, mockTrading } from '@/mock-data';
 import fs from 'fs';
 import { POSITIONS_PATH, TRADES_PATH, WALLET_ADDRESS } from '@/config';
 
 export async function GET() {
+  if (MOCK) return NextResponse.json(mockTrading);
   try {
     let positions: Array<{ token: string; entryPrice: number; amount: number; symbol: string; timestamp?: number }> = [];
     let trades: Array<Record<string, unknown>> = [];

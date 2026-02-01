@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { MOCK, mockBella } from '@/mock-data';
 import fs from 'fs';
 import { execSync } from 'child_process';
 import {
@@ -13,6 +14,7 @@ import {
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  if (MOCK) return NextResponse.json(mockBella);
   try {
     // Read current mood
     let mood = 'idle';

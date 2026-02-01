@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { MOCK, mockMemories } from '@/mock-data';
 import fs from 'fs';
 import path from 'path';
 import { MEMORY_DIR, WORKSPACE_DIR } from '@/config';
@@ -9,6 +10,7 @@ const EXTRA_FILES = [
 ];
 
 export async function GET() {
+  if (MOCK) return NextResponse.json(mockMemories);
   try {
     const files: Array<{ name: string; size: number; modified: number; path: string }> = [];
 
