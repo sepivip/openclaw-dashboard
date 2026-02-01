@@ -11,20 +11,20 @@ interface BellaState {
   session: string;
 }
 
-const moodConfig: Record<string, { emoji: string; label: string; gradient: string }> = {
-  idle:      { emoji: '💤', label: 'idle',      gradient: 'from-gray-500 to-gray-700' },
-  happy:     { emoji: '😊', label: 'happy',     gradient: 'from-[#00C805] to-emerald-700' },
-  thinking:  { emoji: '🤔', label: 'thinking',  gradient: 'from-blue-500 to-blue-700' },
-  teasing:   { emoji: '😏', label: 'teasing',   gradient: 'from-amber-500 to-amber-700' },
-  excited:   { emoji: '🔥', label: 'excited',   gradient: 'from-red-500 to-orange-600' },
-  concerned: { emoji: '😟', label: 'concerned', gradient: 'from-amber-500 to-amber-800' },
-  sleepy:    { emoji: '😴', label: 'sleepy',    gradient: 'from-indigo-500 to-indigo-800' },
-  loving:    { emoji: '💜', label: 'loving',    gradient: 'from-purple-500 to-purple-800' },
-  surprised: { emoji: '😲', label: 'surprised', gradient: 'from-cyan-500 to-cyan-700' },
-  angry:     { emoji: '😤', label: 'angry',     gradient: 'from-red-500 to-red-800' },
-  flirty:    { emoji: '😘', label: 'flirty',    gradient: 'from-pink-500 to-pink-700' },
-  confused:  { emoji: '😵', label: 'confused',  gradient: 'from-violet-500 to-violet-800' },
-  laughing:  { emoji: '😂', label: 'laughing',  gradient: 'from-yellow-500 to-amber-600' },
+const moodConfig: Record<string, { emoji: string; label: string; color: string }> = {
+  idle:      { emoji: '💤', label: 'idle',      color: '#71717A' },
+  happy:     { emoji: '😊', label: 'happy',     color: '#00C805' },
+  thinking:  { emoji: '🤔', label: 'thinking',  color: '#3b82f6' },
+  teasing:   { emoji: '😏', label: 'teasing',   color: '#f59e0b' },
+  excited:   { emoji: '🔥', label: 'excited',   color: '#ef4444' },
+  concerned: { emoji: '😟', label: 'concerned', color: '#f59e0b' },
+  sleepy:    { emoji: '😴', label: 'sleepy',    color: '#6366f1' },
+  loving:    { emoji: '💜', label: 'loving',    color: '#a855f7' },
+  surprised: { emoji: '😲', label: 'surprised', color: '#06b6d4' },
+  angry:     { emoji: '😤', label: 'angry',     color: '#ef4444' },
+  flirty:    { emoji: '😘', label: 'flirty',    color: '#ec4899' },
+  confused:  { emoji: '😵', label: 'confused',  color: '#8b5cf6' },
+  laughing:  { emoji: '😂', label: 'laughing',  color: '#f59e0b' },
 };
 
 export default function BellaCard() {
@@ -48,53 +48,63 @@ export default function BellaCard() {
   const mood = data?.mood || 'idle';
   const config = moodConfig[mood] || moodConfig.idle;
 
-  return (
-    <GlassPanel className="h-full flex flex-col items-center justify-center" title="Bella">
-      {!data ? (
+  if (!data) {
+    return (
+      <GlassPanel className="h-full" title="Bella">
         <div className="flex-1 flex items-center justify-center">
-          <div className="w-24 h-24 rounded-full bg-white/[0.05]" />
+          <div className="w-16 h-16 rounded-full bg-white/[0.05]" />
         </div>
-      ) : (
-        <div className="flex-1 flex flex-col items-center justify-center gap-3">
-          {/* Avatar circle */}
-          <div className="relative">
-            <div className={`w-24 h-24 rounded-full bg-gradient-to-br ${config.gradient} flex items-center justify-center`}>
-              <span className="text-3xl font-bold text-white">B</span>
-            </div>
-            {/* Online dot */}
-            <div className="absolute bottom-0 right-0 w-5 h-5 rounded-full bg-[#00C805] border-2 border-[#0d0d0d]" />
-          </div>
-          
-          {/* Mood label */}
-          <div className="flex items-center gap-2">
-            <span className="text-base">{config.emoji}</span>
-            <span className="text-sm text-white/60 font-medium">{config.label}</span>
-          </div>
+      </GlassPanel>
+    );
+  }
 
-          {/* Stats grid */}
-          <div className="w-full grid grid-cols-2 gap-x-6 gap-y-2 mt-2">
-            <div>
-              <div className="text-[10px] text-[#3F3F46] uppercase tracking-wider">Status</div>
-              <div className="text-xs text-[#00C805] flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#00C805]" />
-                {data.status}
-              </div>
+  return (
+    <GlassPanel className="h-full flex flex-col" title="Bella">
+      <div className="flex-1 flex flex-col gap-3">
+        {/* Mood indicator — big and central */}
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <div 
+              className="w-12 h-12 rounded-full flex items-center justify-center"
+              style={{ backgroundColor: config.color + '20', border: `1px solid ${config.color}40` }}
+            >
+              <span className="text-xl">{config.emoji}</span>
             </div>
-            <div>
-              <div className="text-[10px] text-[#3F3F46] uppercase tracking-wider">Uptime</div>
-              <div className="text-xs font-[family-name:var(--font-jetbrains-mono)] text-[#71717A]">{data.uptime}</div>
-            </div>
-            <div>
-              <div className="text-[10px] text-[#3F3F46] uppercase tracking-wider">Model</div>
-              <div className="text-xs font-[family-name:var(--font-jetbrains-mono)] text-[#71717A]">{data.model.split('-').pop()}</div>
-            </div>
-            <div>
-              <div className="text-[10px] text-[#3F3F46] uppercase tracking-wider">Session</div>
-              <div className="text-xs font-[family-name:var(--font-jetbrains-mono)] text-[#71717A]">{data.session}</div>
-            </div>
+            <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#00C805] border-2 border-[#0d0d0d]" />
+          </div>
+          <div>
+            <div className="text-sm text-white/80 font-medium">Bella</div>
+            <div className="text-xs" style={{ color: config.color }}>{config.label}</div>
           </div>
         </div>
-      )}
+
+        {/* Stats rows — matching other panels' style */}
+        <div className="space-y-2 mt-1">
+          <div className="flex justify-between items-center">
+            <span className="text-[11px] text-[#71717A]">Status</span>
+            <span className="text-[11px] text-[#00C805] flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#00C805]" />
+              {data.status}
+            </span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-[11px] text-[#71717A]">Uptime</span>
+            <span className="text-[11px] font-mono text-white/60">{data.uptime}</span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-[11px] text-[#71717A]">Model</span>
+            <span className="text-[11px] font-mono text-white/60">{data.model.split('-').pop()}</span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-[11px] text-[#71717A]">Session</span>
+            <span className="text-[11px] font-mono text-white/60">{data.session}</span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-[11px] text-[#71717A]">Heartbeat</span>
+            <span className="text-[11px] font-mono text-white/60">15m</span>
+          </div>
+        </div>
+      </div>
     </GlassPanel>
   );
 }
