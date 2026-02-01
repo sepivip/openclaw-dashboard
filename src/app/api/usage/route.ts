@@ -59,13 +59,15 @@ export async function GET() {
     }
 
     return NextResponse.json({
-      todayCost: Math.round(totalCost * 100) / 100,
+      totalCost: Math.round(totalCost * 100) / 100,
+      todayCost: Math.round(totalCost * 100) / 100, // kept for compat
       totalTokens,
       sessionCount: sessionFiles.length,
       model: 'opus',
     });
   } catch (err) {
     return NextResponse.json({
+      totalCost: 0,
       todayCost: 0,
       totalTokens: 0,
       sessionCount: 0,

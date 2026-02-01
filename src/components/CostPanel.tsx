@@ -35,18 +35,17 @@ export default function CostPanel() {
   const sessions = data?.sessionCount ?? 0;
   const model = data?.model ?? 'opus';
 
-  // Budget tracking (estimated monthly budget)
-  const dailyBudget = 10; // $10/day estimate
-  const monthlyBudget = 300;
-  const costPercent = Math.min((cost / dailyBudget) * 100, 100);
+  // Budget tracking
+  const totalBudget = 200; // $200 total budget gauge
+  const costPercent = Math.min((cost / totalBudget) * 100, 100);
   const tokenMax = 100_000_000; // 100M token "gauge"
   const tokenPercent = Math.min((tokens / tokenMax) * 100, 100);
 
   const bars = [
     {
-      label: 'Daily Spend',
+      label: 'Total Spend',
       value: `$${cost.toFixed(2)}`,
-      max: `$${dailyBudget}`,
+      max: `$${totalBudget}`,
       percent: costPercent,
       color: costPercent > 80 ? '#F87171' : costPercent > 50 ? '#FBBF24' : '#A78BFA',
     },
