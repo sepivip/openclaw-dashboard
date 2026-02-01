@@ -35,9 +35,9 @@ export default function CostPanel() {
       {/* Cost */}
       <div className="flex items-center gap-4">
         <div className="text-center">
-          <div className="text-[9px] text-[#3F3F46] uppercase tracking-wider">Session</div>
-          <div className="text-lg font-bold font-[family-name:var(--font-jetbrains-mono)] text-white">
-            ${cost.toFixed(2)}
+          <div className="text-[9px] text-[#3F3F46] uppercase tracking-wider">Est. API Cost</div>
+          <div className="text-lg font-bold font-[family-name:var(--font-jetbrains-mono)] text-white/50">
+            ~${cost.toFixed(2)}
           </div>
         </div>
         <div className="w-px h-6 bg-white/[0.06]" />
@@ -88,7 +88,7 @@ export default function CostPanel() {
         <span className="text-white/10">&middot;</span>
         <span>{sessions} sessions</span>
         <span className="text-white/10">&middot;</span>
-        <span>real data</span>
+        <span>est. at API rates</span>
       </div>
     </div>
   );
