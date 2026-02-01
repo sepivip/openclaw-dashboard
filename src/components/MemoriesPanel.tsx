@@ -69,8 +69,8 @@ function getColor(modified: number, files: MemoryFile[]): { fill: string; glow: 
 function initBubbles(files: MemoryFile[], width: number, height: number): Bubble[] {
   const sizes = files.map(f => f.size);
   const maxSize = Math.max(...sizes, 1);
-  const minR = 16;
-  const maxR = Math.min(width, height) * 0.18;
+  const minR = 14;
+  const maxR = Math.min(width, height) * 0.15;
 
   return files.map((file) => {
     const sizeRatio = Math.sqrt(file.size / maxSize);
@@ -125,13 +125,13 @@ export default function MemoriesPanel() {
     for (let i = 0; i < bubbles.length; i++) {
       const b = bubbles[i];
 
-      // Mouse repulsion
+      // Mouse repulsion (gentle — just nudge, don't launch)
       if (mouseRef.current) {
         const dx = b.x - mouseRef.current.x;
         const dy = b.y - mouseRef.current.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < b.r + 40) {
-          const force = (b.r + 40 - dist) * 0.02;
+        if (dist < b.r + 30 && dist > 0.1) {
+          const force = Math.min((b.r + 30 - dist) * 0.005, 0.4);
           b.vx += (dx / dist) * force;
           b.vy += (dy / dist) * force;
         }
@@ -145,8 +145,8 @@ export default function MemoriesPanel() {
         const dist = Math.sqrt(dx * dx + dy * dy);
         const minDist = b.r + o.r + 2;
 
-        if (dist < minDist) {
-          const force = (minDist - dist) * 0.01;
+        if (dist < minDist && dist > 0.1) {
+          const force = (minDist - dist) * 0.008;
           const nx = dx / dist;
           const ny = dy / dist;
           b.vx -= nx * force;
@@ -157,22 +157,31 @@ export default function MemoriesPanel() {
       }
 
       // Center gravity (gentle)
-      b.vx += (W / 2 - b.x) * 0.0002;
-      b.vy += (H / 2 - b.y) * 0.0002;
+      b.vx += (W / 2 - b.x) * 0.0003;
+      b.vy += (H / 2 - b.y) * 0.0003;
+
+      // Velocity cap — prevent bubbles from flying off
+      const maxSpeed = 1.5;
+      const speed = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+      if (speed > maxSpeed) {
+        b.vx = (b.vx / speed) * maxSpeed;
+        b.vy = (b.vy / speed) * maxSpeed;
+      }
 
       // Damping
-      b.vx *= 0.97;
-      b.vy *= 0.97;
+      b.vx *= 0.95;
+      b.vy *= 0.95;
 
       // Move
       b.x += b.vx;
       b.y += b.vy;
 
-      // Bounds
-      if (b.x - b.r < 0) { b.x = b.r; b.vx *= -0.5; }
-      if (b.x + b.r > W) { b.x = W - b.r; b.vx *= -0.5; }
-      if (b.y - b.r < 0) { b.y = b.r; b.vy *= -0.5; }
-      if (b.y + b.r > H) { b.y = H - b.r; b.vy *= -0.5; }
+      // Hard bounds — clamp strictly inside
+      const pad = 1;
+      if (b.x - b.r < pad) { b.x = b.r + pad; b.vx = Math.abs(b.vx) * 0.3; }
+      if (b.x + b.r > W - pad) { b.x = W - b.r - pad; b.vx = -Math.abs(b.vx) * 0.3; }
+      if (b.y - b.r < pad) { b.y = b.r + pad; b.vy = Math.abs(b.vy) * 0.3; }
+      if (b.y + b.r > H - pad) { b.y = H - b.r - pad; b.vy = -Math.abs(b.vy) * 0.3; }
     }
 
     // Draw
@@ -275,11 +284,12 @@ export default function MemoriesPanel() {
       {/* Bubble canvas */}
       <div
         ref={containerRef}
-        className="flex-1 min-h-0 relative cursor-default"
+        className="flex-1 min-h-0 relative cursor-default overflow-hidden rounded-lg"
+        style={{ clipPath: 'inset(0 round 8px)' }}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
       >
-        <canvas ref={canvasRef} className="absolute inset-0" />
+        <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none" />
 
         {/* Tooltip */}
         {hovered && (
