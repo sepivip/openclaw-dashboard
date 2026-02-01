@@ -7,8 +7,15 @@ interface BellaState {
   mood: string;
   status: string;
   uptime: string;
+  memory: number;
+  restarts: number;
   model: string;
   session: string;
+  level: number;
+  daysAlive: number;
+  memoryCount: number;
+  portfolioPL: number;
+  xp: number;
 }
 
 const moodConfig: Record<string, { emoji: string; label: string; color: string }> = {
@@ -27,17 +34,40 @@ const moodConfig: Record<string, { emoji: string; label: string; color: string }
   laughing:  { emoji: '😂', label: 'laughing',  color: '#f59e0b' },
 };
 
+function StatBar({ label, value, max, color }: { label: string; value: number; max: number; color: string }) {
+  const pct = Math.min((value / max) * 100, 100);
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-[10px] font-mono text-[#71717A] w-6 shrink-0">{label}</span>
+      <div className="flex-1 h-1.5 bg-white/[0.05] rounded-full overflow-hidden">
+        <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, backgroundColor: color }} />
+      </div>
+      <span className="text-[10px] font-mono text-white/40 w-12 text-right shrink-0">{value}/{max}</span>
+    </div>
+  );
+}
+
+function RPGStat({ name, value, icon }: { name: string; value: number; icon: string }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="text-[10px]">{icon}</span>
+      <span className="text-[10px] font-mono text-[#71717A] w-7">{name}</span>
+      <span className="text-[11px] font-mono text-white/70 font-medium">{value}</span>
+    </div>
+  );
+}
+
 export default function BellaCard() {
   const [data, setData] = useState<BellaState | null>(null);
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const res = await fetch('/api/bella', { cache: 'no-store' });
-        const json = await res.json();
-        setData(json);
+        setData(await res.json());
       } catch {
-        setData({ mood: 'idle', status: 'unknown', uptime: '—', model: 'claude-opus-4-5', session: 'unknown' });
+        setData(null);
       }
     };
     fetchData();
@@ -45,14 +75,43 @@ export default function BellaCard() {
     return () => clearInterval(interval);
   }, []);
 
+  const handleAction = async (action: string) => {
+    setActionLoading(action);
+    try {
+      await fetch('/api/control', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, target: 'bella' }),
+      });
+    } catch {}
+    setTimeout(() => setActionLoading(null), 2000);
+  };
+
   const mood = data?.mood || 'idle';
   const config = moodConfig[mood] || moodConfig.idle;
+
+  // RPG stat calculations
+  const intStat = 18; // Opus = 18
+  const wisStat = Math.min(Math.floor((data?.memoryCount || 0) / 2), 20);
+  const lckStat = Math.min(5 + (data?.portfolioPL || 0), 20);
+  const strStat = Math.min(Math.floor((data?.restarts || 0) / 10) + 5, 20);
+  const dexStat = 14; // fast response
+
+  // XP and level
+  const level = data?.level || 1;
+  const xp = data?.xp || 0;
+  const xpForNext = level * 500;
+  
+  // HP = uptime health (100 if online)
+  const hp = data?.status === 'online' ? 95 : 0;
+  // MP = rough budget estimate
+  const mp = 72;
 
   if (!data) {
     return (
       <GlassPanel className="h-full" title="Bella">
-        <div className="flex-1 flex items-center justify-center">
-          <div className="w-16 h-16 rounded-full bg-white/[0.05]" />
+        <div className="h-full flex items-center justify-center">
+          <div className="w-12 h-12 rounded-full bg-white/[0.05]" />
         </div>
       </GlassPanel>
     );
@@ -60,49 +119,71 @@ export default function BellaCard() {
 
   return (
     <GlassPanel className="h-full flex flex-col" title="Bella">
-      <div className="flex-1 flex flex-col gap-3">
-        {/* Mood indicator — big and central */}
-        <div className="flex items-center gap-3">
-          <div className="relative">
+      <div className="flex-1 flex flex-col gap-2 min-h-0">
+        {/* Header: Name + Level + Mood */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
             <div 
-              className="w-12 h-12 rounded-full flex items-center justify-center"
+              className="w-8 h-8 rounded-full flex items-center justify-center"
               style={{ backgroundColor: config.color + '20', border: `1px solid ${config.color}40` }}
             >
-              <span className="text-xl">{config.emoji}</span>
+              <span className="text-sm">{config.emoji}</span>
             </div>
-            <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#00C805] border-2 border-[#0d0d0d]" />
+            <div>
+              <div className="text-xs text-white/80 font-medium leading-none">Bella</div>
+              <div className="text-[10px]" style={{ color: config.color }}>{config.label}</div>
+            </div>
           </div>
-          <div>
-            <div className="text-sm text-white/80 font-medium">Bella</div>
-            <div className="text-xs" style={{ color: config.color }}>{config.label}</div>
+          <div className="text-right">
+            <div className="text-[10px] text-[#71717A]">Level</div>
+            <div className="text-lg font-mono font-bold text-white/80 leading-none">{level}</div>
           </div>
         </div>
 
-        {/* Stats rows — matching other panels' style */}
-        <div className="space-y-2 mt-1">
-          <div className="flex justify-between items-center">
-            <span className="text-[11px] text-[#71717A]">Status</span>
-            <span className="text-[11px] text-[#00C805] flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#00C805]" />
-              {data.status}
-            </span>
+        {/* HP / MP / XP bars */}
+        <div className="space-y-1 mt-1">
+          <StatBar label="HP" value={hp} max={100} color="#00C805" />
+          <StatBar label="MP" value={mp} max={100} color="#3b82f6" />
+          <StatBar label="XP" value={xp % xpForNext} max={xpForNext} color="#a855f7" />
+        </div>
+
+        {/* RPG Stats grid */}
+        <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 mt-1 pt-1 border-t border-white/[0.04]">
+          <RPGStat name="STR" value={strStat} icon="⚔️" />
+          <RPGStat name="INT" value={intStat} icon="🧠" />
+          <RPGStat name="WIS" value={wisStat} icon="📚" />
+          <RPGStat name="DEX" value={dexStat} icon="⚡" />
+          <RPGStat name="LCK" value={lckStat} icon="🍀" />
+          <div className="flex items-center gap-1.5">
+            <span className="text-[10px]">💾</span>
+            <span className="text-[10px] font-mono text-[#71717A] w-7">MEM</span>
+            <span className="text-[11px] font-mono text-white/70 font-medium">{data.memory}MB</span>
           </div>
-          <div className="flex justify-between items-center">
-            <span className="text-[11px] text-[#71717A]">Uptime</span>
-            <span className="text-[11px] font-mono text-white/60">{data.uptime}</span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-[11px] text-[#71717A]">Model</span>
-            <span className="text-[11px] font-mono text-white/60">{data.model.split('-').pop()}</span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-[11px] text-[#71717A]">Session</span>
-            <span className="text-[11px] font-mono text-white/60">{data.session}</span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-[11px] text-[#71717A]">Heartbeat</span>
-            <span className="text-[11px] font-mono text-white/60">15m</span>
-          </div>
+        </div>
+
+        {/* Control buttons */}
+        <div className="flex gap-1.5 mt-auto pt-2 border-t border-white/[0.04]">
+          <button 
+            onClick={() => handleAction('restart')}
+            disabled={actionLoading !== null}
+            className="flex-1 text-[10px] font-mono py-1.5 rounded-lg bg-white/[0.05] border border-white/[0.08] text-white/50 hover:text-white/80 hover:bg-white/[0.08] transition-all disabled:opacity-30"
+          >
+            {actionLoading === 'restart' ? '...' : '🔄 Restart'}
+          </button>
+          <button 
+            onClick={() => handleAction('stop')}
+            disabled={actionLoading !== null}
+            className="flex-1 text-[10px] font-mono py-1.5 rounded-lg bg-white/[0.05] border border-white/[0.08] text-white/50 hover:text-[#FF5000]/80 hover:bg-[#FF5000]/10 hover:border-[#FF5000]/20 transition-all disabled:opacity-30"
+          >
+            {actionLoading === 'stop' ? '...' : '⏹ Stop'}
+          </button>
+          <button 
+            onClick={() => handleAction('start')}
+            disabled={actionLoading !== null}
+            className="flex-1 text-[10px] font-mono py-1.5 rounded-lg bg-white/[0.05] border border-white/[0.08] text-white/50 hover:text-[#00C805]/80 hover:bg-[#00C805]/10 hover:border-[#00C805]/20 transition-all disabled:opacity-30"
+          >
+            {actionLoading === 'start' ? '...' : '▶ Start'}
+          </button>
         </div>
       </div>
     </GlassPanel>
