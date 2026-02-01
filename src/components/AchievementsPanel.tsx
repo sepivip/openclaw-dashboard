@@ -63,7 +63,7 @@ export default function AchievementsPanel() {
 
       {/* Achievement grid */}
       <div className="flex-1 min-h-0 overflow-y-auto">
-        <div className="grid grid-cols-5 gap-1">
+        <div className="grid grid-cols-4 gap-2">
           {filtered.map(a => {
             const tierColor = TIER_COLORS[a.tier] || '#71717A';
             const isHovered = hoveredId === a.id;
@@ -86,7 +86,7 @@ export default function AchievementsPanel() {
                       : '1px solid rgba(255,255,255,0.03)',
                   }}
                 >
-                  <span className={`text-xs ${a.unlocked ? '' : 'opacity-20 grayscale'}`}>
+                  <span className={`text-base ${a.unlocked ? '' : 'opacity-20 grayscale'}`}>
                     {a.unlocked ? a.emoji : '🔒'}
                   </span>
                 </div>
