@@ -1,0 +1,26 @@
+'use client';
+
+export default function Header() {
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+
+  return (
+    <header className="flex items-center justify-between px-5 py-2.5 border-b border-white/[0.06]">
+      <div className="flex items-center gap-2.5">
+        <span className="text-base font-semibold text-white tracking-tight">Bella</span>
+        <span className="w-2 h-2 rounded-full bg-[#00C805]" />
+      </div>
+      
+      <div className="flex items-center gap-2 text-xs text-[#71717A]">
+        <span className="text-white/50">claude-opus-4-5</span>
+        <span className="text-white/20">&middot;</span>
+        <span>{dateStr} {timeStr}</span>
+        <span className="text-white/20">&middot;</span>
+        <span>heartbeat 15m</span>
+        <span className="text-white/20">&middot;</span>
+        <span>572 memories</span>
+      </div>
+    </header>
+  );
+}
