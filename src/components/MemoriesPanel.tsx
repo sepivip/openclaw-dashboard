@@ -125,16 +125,17 @@ function BubbleView({ files }: { files: MemoryFile[] }) {
   const [bubbles, setBubbles] = useState<BubbleData[]>([]);
   const [hovered, setHovered] = useState<string | null>(null);
   const [dims, setDims] = useState({ w: 300, h: 200 });
-  const containerRef = useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (files.length === 0) return;
     setBubbles(packBubbles(files, dims.w, dims.h));
   }, [files, dims]);
 
+  const hoveredBubble = bubbles.find(b => b.file.name === hovered);
+
   return (
     <div
-      className="flex-1 min-h-0 relative"
+      className="flex-1 min-h-0 relative overflow-hidden"
       ref={(el) => {
         if (el && (el.clientWidth !== dims.w || el.clientHeight !== dims.h)) {
           setDims({ w: el.clientWidth, h: el.clientHeight });
@@ -142,42 +143,69 @@ function BubbleView({ files }: { files: MemoryFile[] }) {
       }}
     >
       <svg width="100%" height="100%" viewBox={`0 0 ${dims.w} ${dims.h}`} className="absolute inset-0">
+        <defs>
+          {bubbles.map((b) => (
+            <radialGradient key={`g-${b.file.name}`} id={`grad-${b.file.name.replace(/[^a-z0-9]/gi, '')}`}>
+              <stop offset="0%" stopColor={b.color} stopOpacity="0.3" />
+              <stop offset="100%" stopColor={b.color} stopOpacity="0.05" />
+            </radialGradient>
+          ))}
+        </defs>
         {bubbles.map((b) => {
           const isHov = hovered === b.file.name;
           const label = b.file.name.replace('memory/', '').replace('.md', '').replace('.json', '');
           const maxChars = Math.floor(b.r * 0.22);
           const display = label.length > maxChars ? label.slice(0, maxChars) + '…' : label;
+          const gradId = `grad-${b.file.name.replace(/[^a-z0-9]/gi, '')}`;
 
           return (
             <g
               key={b.file.name}
               onMouseEnter={() => setHovered(b.file.name)}
               onMouseLeave={() => setHovered(null)}
-              style={{ cursor: 'default' }}
+              style={{
+                cursor: 'default',
+                transform: isHov ? `translate(${b.x}px, ${b.y}px) scale(1.12)` : `translate(${b.x}px, ${b.y}px) scale(1)`,
+                transformOrigin: '0 0',
+                transition: 'transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
+              }}
             >
-              {/* Outer glow */}
+              {/* Fill */}
               <circle
-                cx={b.x} cy={b.y} r={b.r}
-                fill={b.color}
-                opacity={isHov ? 0.35 : 0.15}
-                style={{ transition: 'opacity 0.2s' }}
+                cx={0} cy={0} r={b.r}
+                fill={`url(#${gradId})`}
+                opacity={isHov ? 1 : 0.7}
+                style={{ transition: 'opacity 0.25s' }}
               />
               {/* Border ring */}
               <circle
-                cx={b.x} cy={b.y} r={b.r * 0.88}
+                cx={0} cy={0} r={b.r * 0.88}
                 fill="none"
                 stroke={b.color}
                 strokeWidth={isHov ? 1.5 : 0.5}
-                opacity={isHov ? 0.6 : 0.25}
-                style={{ transition: 'all 0.2s' }}
+                opacity={isHov ? 0.7 : 0.2}
+                style={{ transition: 'all 0.25s' }}
               />
+              {/* Pulse ring on hover */}
+              {isHov && (
+                <circle
+                  cx={0} cy={0} r={b.r}
+                  fill="none"
+                  stroke={b.color}
+                  strokeWidth={0.5}
+                  opacity={0.3}
+                >
+                  <animate attributeName="r" from={String(b.r)} to={String(b.r + 6)} dur="1.5s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" from="0.3" to="0" dur="1.5s" repeatCount="indefinite" />
+                </circle>
+              )}
               {/* Label */}
               {b.r > 16 && (
                 <text
-                  x={b.x} y={b.y + (b.r > 28 ? -2 : 0)}
+                  x={0} y={0}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fill={isHov ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.3)'}
+                  fill={isHov ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.3)'}
                   fontSize={Math.max(7, Math.min(10, b.r * 0.26))}
                   fontFamily="Inter, sans-serif"
                   style={{ transition: 'fill 0.2s', pointerEvents: 'none' }}
@@ -185,24 +213,43 @@ function BubbleView({ files }: { files: MemoryFile[] }) {
                   {display}
                 </text>
               )}
-              {/* Size label on hover */}
-              {isHov && b.r > 22 && (
-                <text
-                  x={b.x} y={b.y + 10}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  fill="rgba(255,255,255,0.4)"
-                  fontSize={Math.max(6, b.r * 0.2)}
-                  fontFamily="JetBrains Mono, monospace"
-                  style={{ pointerEvents: 'none' }}
-                >
-                  {formatSize(b.file.size)}
-                </text>
-              )}
             </g>
           );
         })}
       </svg>
+
+      {/* Floating info tooltip */}
+      {hoveredBubble && (
+        <div
+          className="absolute pointer-events-none z-10"
+          style={{
+            left: Math.min(hoveredBubble.x + hoveredBubble.r + 8, dims.w - 130),
+            top: Math.max(hoveredBubble.y - 20, 4),
+          }}
+        >
+          <div
+            className="px-2.5 py-1.5 rounded-md text-left"
+            style={{
+              background: 'rgba(0,0,0,0.75)',
+              backdropFilter: 'blur(8px)',
+              border: `1px solid ${hoveredBubble.color}30`,
+              boxShadow: `0 0 12px ${hoveredBubble.color}15`,
+            }}
+          >
+            <div className="text-[10px] text-white/80 font-medium truncate max-w-[120px]">
+              {hoveredBubble.file.name.replace('memory/', '')}
+            </div>
+            <div className="flex gap-2 mt-0.5">
+              <span className="text-[8px] font-mono" style={{ color: hoveredBubble.color }}>
+                {formatSize(hoveredBubble.file.size)}
+              </span>
+              <span className="text-[8px] text-white/25">
+                {timeAgo(hoveredBubble.file.modified)}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
