@@ -54,3 +54,9 @@ export const BELLA_BIRTH = new Date(
 
 /** PM2 process name for the main agent */
 export const PM2_AGENT_NAME = process.env.PM2_AGENT_NAME || 'bella';
+
+/** Agent display name (shown in UI) */
+export const AGENT_NAME = process.env.AGENT_NAME || 'Bella';
+
+/** Agent emoji (used as favicon & identity) */
+export const AGENT_EMOJI = process.env.AGENT_EMOJI || '💜';

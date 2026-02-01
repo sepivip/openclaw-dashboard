@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { PM2_AGENT_NAME, AGENT_NAME } from '@/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -7,7 +8,7 @@ export async function POST(request: Request) {
     const { action, target } = await request.json();
     const { execSync } = require('child_process');
     
-    const allowedTargets = ['bella', 'prestocks-bot', 'bella-face'];
+    const allowedTargets = [PM2_AGENT_NAME, 'prestocks-bot', 'bella-face'];
     const allowedActions = ['start', 'stop', 'restart'];
     
     if (!allowedTargets.includes(target)) {
@@ -17,9 +18,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
     }
 
-    // Don't actually stop bella from the dashboard (it would kill the gateway)
-    if (target === 'bella' && action === 'stop') {
-      return NextResponse.json({ error: 'Cannot stop Bella from dashboard — use PM2 directly' }, { status: 403 });
+    // Don't actually stop the agent from the dashboard (it would kill the gateway)
+    if (target === PM2_AGENT_NAME && action === 'stop') {
+      return NextResponse.json({ error: `Cannot stop ${AGENT_NAME} from dashboard — use PM2 directly` }, { status: 403 });
     }
 
     const output = execSync(`pm2 ${action} ${target}`, { encoding: 'utf-8', timeout: 10000 });

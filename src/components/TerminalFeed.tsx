@@ -11,9 +11,11 @@ interface LogLine {
 
 export default function TerminalFeed() {
   const [lines, setLines] = useState<LogLine[]>([]);
+  const [agentName, setAgentName] = useState('agent');
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    fetch('/api/bella').then(r => r.json()).then(d => setAgentName((d.name || 'agent').toLowerCase())).catch(() => {});
     const fetchLogs = () => {
       fetch('/api/logs')
         .then(res => res.json())
@@ -59,7 +61,7 @@ export default function TerminalFeed() {
             <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
           </div>
           <span className="flex-1 text-center text-[9px] font-mono text-[#00C805]/40">
-            bella@homebeast — pm2 logs bella
+            {agentName}@homebeast — pm2 logs {agentName}
           </span>
         </div>
 

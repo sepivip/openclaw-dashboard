@@ -10,6 +10,7 @@ const agoMs = (ms: number) => Date.now() - ms;
 
 export const mockBella = {
   name: 'Nova',
+  emoji: '🤖',
   title: 'AI Companion · Autonomous Agent',
   mood: 'excited',
   moodEmoji: '🔥',

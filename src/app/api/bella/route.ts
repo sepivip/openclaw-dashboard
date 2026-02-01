@@ -9,6 +9,8 @@ import {
   MEMORY_DIR,
   POSITIONS_PATH,
   PM2_AGENT_NAME,
+  AGENT_NAME,
+  AGENT_EMOJI,
 } from '@/config';
 
 export const dynamic = 'force-dynamic';
@@ -65,6 +67,8 @@ export async function GET() {
     } catch { portfolioPL = 0; }
 
     return NextResponse.json({
+      name: AGENT_NAME,
+      emoji: AGENT_EMOJI,
       mood,
       status,
       uptime,
@@ -82,6 +86,8 @@ export async function GET() {
     });
   } catch {
     return NextResponse.json({
+      name: AGENT_NAME,
+      emoji: AGENT_EMOJI,
       mood: 'idle', status: 'unknown', uptime: '—', memory: 0, restarts: 0,
       model: 'claude-opus-4-5', session: 'unknown',
       level: 8, daysAlive: 8, memoryCount: 0, portfolioPL: 0, xp: 0,

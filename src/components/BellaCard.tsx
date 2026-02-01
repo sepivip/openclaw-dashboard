@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import GlassPanel from './GlassPanel';
 
 interface BellaState {
+  name: string;
+  emoji: string;
   mood: string;
   status: string;
   uptime: string;
@@ -97,6 +99,7 @@ export default function BellaCard() {
 
   const mood = data?.mood || 'idle';
   const config = moodConfig[mood] || moodConfig.idle;
+  const agentName = data?.name || 'Agent';
 
   // RPG stat calculations
   const intStat = 18;
@@ -114,7 +117,7 @@ export default function BellaCard() {
 
   if (!data) {
     return (
-      <GlassPanel className="h-full" title="Bella">
+      <GlassPanel className="h-full" title="Agent">
         <div className="h-full flex items-center justify-center">
           <div className="w-12 h-12 rounded-full bg-white/[0.05]" />
         </div>
@@ -123,7 +126,7 @@ export default function BellaCard() {
   }
 
   return (
-    <GlassPanel className="h-full flex flex-col" title="Bella">
+    <GlassPanel className="h-full flex flex-col" title={agentName}>
       <div className="flex-1 flex flex-col gap-2 min-h-0">
         {/* Header: Avatar + Name + Level */}
         <div className="flex items-center justify-between">
@@ -135,7 +138,7 @@ export default function BellaCard() {
               <span className="text-xl">{config.emoji}</span>
             </div>
             <div>
-              <div className="text-sm text-white font-semibold leading-none">Bella</div>
+              <div className="text-sm text-white font-semibold leading-none">{agentName}</div>
               <div className="text-[10px] text-white/40 italic mt-0.5">AI Companion · Synthetic Girlfriend</div>
             </div>
           </div>
@@ -193,7 +196,7 @@ export default function BellaCard() {
           {confirmAction ? (
             <div className="flex flex-col gap-1.5">
               <div className="text-[10px] font-mono text-center text-amber-400">
-                {confirmAction === 'stop' ? '⚠ Really stop Bella?' : confirmAction === 'restart' ? '🔄 Restart Bella?' : '▶ Start Bella?'}
+                {confirmAction === 'stop' ? `⚠ Really stop ${agentName}?` : confirmAction === 'restart' ? `🔄 Restart ${agentName}?` : `▶ Start ${agentName}?`}
               </div>
               <div className="flex gap-1.5">
                 <button
