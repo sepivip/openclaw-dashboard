@@ -16,17 +16,18 @@ export default function Home() {
       <Header />
       
       <main className="flex-1 min-h-0 p-3 gap-3 grid grid-cols-4 grid-rows-[1.2fr_1fr_0.6fr] overflow-hidden">
-        {/* Row 1: Bella + Terminal + Achievements (2col) */}
+        {/* Row 1: Bella + Achievements + Portfolio + Terminal */}
         <div className="min-h-0 overflow-hidden"><BellaCard /></div>
-        <div className="min-h-0 overflow-hidden"><TerminalFeed /></div>
-        <div className="col-span-2 min-h-0 overflow-hidden"><AchievementsPanel /></div>
-
-        {/* Row 2: Portfolio + Activity (2col) + Memories */}
+        <div className="min-h-0 overflow-hidden"><AchievementsPanel /></div>
         <div className="min-h-0 overflow-hidden"><TradingPanel /></div>
+        <div className="min-h-0 overflow-hidden"><TerminalFeed /></div>
+
+        {/* Row 2: Activity (2col) + Memories + Cron */}
         <div className="col-span-2 min-h-0 overflow-hidden"><ActivityPanel /></div>
         <div className="min-h-0 overflow-hidden"><MemoriesPanel /></div>
+        <div className="min-h-0 overflow-hidden"><CronPanel /></div>
 
-        {/* Row 3: Cost+Uptime (2col) + Cron + Security */}
+        {/* Row 3: Cost+Uptime (2col) + Security (2col) */}
         <div className="col-span-2 min-h-0 overflow-hidden">
           <div className="h-full bg-white/[0.03] border border-white/[0.06] rounded-xl p-5 flex flex-col">
             <div className="mb-3 pb-2 border-b border-white/[0.06] flex items-center justify-between">
@@ -36,8 +37,7 @@ export default function Home() {
             <CostPanel />
           </div>
         </div>
-        <div className="min-h-0 overflow-hidden"><CronPanel /></div>
-        <div className="min-h-0 overflow-hidden"><SecurityPanel /></div>
+        <div className="col-span-2 min-h-0 overflow-hidden"><SecurityPanel /></div>
       </main>
     </div>
   );

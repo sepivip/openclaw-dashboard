@@ -44,16 +44,16 @@ export default function AchievementsPanel() {
 
   return (
     <GlassPanel className="h-full flex flex-col" title="Achievements">
-      {/* Category tabs */}
-      <div className="flex gap-1 mb-2 flex-wrap">
+      {/* Category tabs — compact scrollable row */}
+      <div className="flex gap-0.5 mb-2 overflow-x-auto scrollbar-none">
         {CATEGORIES.map(cat => (
           <button
             key={cat}
             onClick={() => setActiveTab(cat)}
-            className={`text-[8px] font-mono px-1.5 py-0.5 rounded transition-all ${
+            className={`text-[7px] font-mono px-1 py-0.5 rounded shrink-0 transition-all ${
               activeTab === cat
-                ? 'bg-white/[0.12] text-white/80 border border-white/[0.15]'
-                : 'text-[#3F3F46] hover:text-white/50 border border-transparent'
+                ? 'bg-white/[0.1] text-white/70'
+                : 'text-[#3F3F46] hover:text-white/40'
             }`}
           >
             {cat}
@@ -63,7 +63,7 @@ export default function AchievementsPanel() {
 
       {/* Achievement grid */}
       <div className="flex-1 min-h-0 overflow-y-auto">
-        <div className="grid grid-cols-10 gap-1">
+        <div className="grid grid-cols-5 gap-1">
           {filtered.map(a => {
             const tierColor = TIER_COLORS[a.tier] || '#71717A';
             const isHovered = hoveredId === a.id;
