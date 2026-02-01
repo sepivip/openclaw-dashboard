@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
-
-const SECURITY_STATE_PATH = 'C:\\Users\\bekaz\\clawd\\memory\\security-state.json';
+import { SECURITY_STATE_PATH } from '@/config';
 
 export async function GET() {
   try {

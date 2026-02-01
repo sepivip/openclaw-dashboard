@@ -2,6 +2,16 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
+import {
+  BELLA_BIRTH,
+  WORKSPACE_DIR,
+  MEMORY_DIR,
+  POSITIONS_PATH,
+  TRADES_PATH,
+  DASHBOARD_DIR,
+  BELLA_FACE_DIR,
+  PM2_AGENT_NAME,
+} from '@/config';
 
 interface Achievement {
   id: string;
@@ -12,8 +22,6 @@ interface Achievement {
   tier: 'bronze' | 'silver' | 'gold' | 'diamond';
   unlocked: boolean;
 }
-
-const BELLA_BIRTH = new Date('2026-01-24T03:50:00+04:00');
 
 function safeExec(cmd: string): string {
   try {
@@ -73,9 +81,9 @@ export async function GET() {
       const pm2Output = safeExec('pm2 jlist');
       if (pm2Output) {
         const pm2List = JSON.parse(pm2Output);
-        const bella = pm2List.find((p: any) => p.name === 'bella');
-        if (bella) {
-          restarts = bella.pm2_env?.restart_time || 0;
+        const agent = pm2List.find((p: any) => p.name === PM2_AGENT_NAME);
+        if (agent) {
+          restarts = agent.pm2_env?.restart_time || 0;
         }
       }
     } catch {}
@@ -104,12 +112,10 @@ export async function GET() {
     // === MEMORY ===
     let memoryFileCount = 0;
     try {
-      const memDir = path.join('C:', 'Users', 'bekaz', 'clawd', 'memory');
-      if (fs.existsSync(memDir)) {
-        memoryFileCount += fs.readdirSync(memDir).filter(f => !f.startsWith('.')).length;
+      if (fs.existsSync(MEMORY_DIR)) {
+        memoryFileCount += fs.readdirSync(MEMORY_DIR).filter(f => !f.startsWith('.')).length;
       }
-      const clawdDir = path.join('C:', 'Users', 'bekaz', 'clawd');
-      memoryFileCount += fs.readdirSync(clawdDir).filter(f => f.endsWith('.md')).length;
+      memoryFileCount += fs.readdirSync(WORKSPACE_DIR).filter(f => f.endsWith('.md')).length;
     } catch {}
 
     achievements.push({
@@ -134,10 +140,8 @@ export async function GET() {
     });
 
     // === TRADING ===
-    const tradesPath = path.join('E:', 'GIT', 'jupiter-swing-bot', 'data', 'trades.json');
-    const positionsPath = path.join('E:', 'GIT', 'jupiter-swing-bot', 'data', 'positions.json');
-    const trades = safeReadJSON(tradesPath);
-    const positions = safeReadJSON(positionsPath);
+    const trades = safeReadJSON(TRADES_PATH);
+    const positions = safeReadJSON(POSITIONS_PATH);
 
     const anyTrade = Array.isArray(trades) && trades.length > 0;
     const anyProfit = Array.isArray(positions) && positions.some((p: any) => (p.pl || p.pnl || p.profit || p.unrealizedPnl || 0) > 0);
@@ -170,12 +174,12 @@ export async function GET() {
     achievements.push({
       id: 'architect', name: 'Architect', emoji: '🏗️',
       description: 'Built the dashboard', category: 'BUILDING', tier: 'silver',
-      unlocked: dirExists(path.join('E:', 'GIT', 'bella-dashboard')),
+      unlocked: dirExists(DASHBOARD_DIR),
     });
     achievements.push({
       id: 'face-reveal', name: 'Face Reveal', emoji: '🎭',
       description: 'Got a Live2D face', category: 'BUILDING', tier: 'gold',
-      unlocked: dirExists(path.join('E:', 'GIT', 'bella-face')),
+      unlocked: dirExists(BELLA_FACE_DIR),
     });
     achievements.push({
       id: 'self-aware', name: 'Self Aware', emoji: '🤖',
@@ -184,7 +188,7 @@ export async function GET() {
 
     let securityRan = false;
     try {
-      const secState = safeReadJSON(path.join('C:', 'Users', 'bekaz', 'clawd', 'security-state.json'));
+      const secState = safeReadJSON(path.join(WORKSPACE_DIR, 'security-state.json'));
       securityRan = secState && secState.lastRun;
     } catch {}
     achievements.push({
@@ -220,7 +224,7 @@ export async function GET() {
     achievements.push({
       id: 'completionist', name: 'Completionist', emoji: '🏆',
       description: 'All achievements unlocked', category: 'LEGENDARY', tier: 'diamond',
-      unlocked: achievements.every(a => a.unlocked), // check before adding this one
+      unlocked: achievements.every(a => a.unlocked),
     });
 
     const finalUnlocked = achievements.filter(a => a.unlocked).length;

@@ -1,14 +1,10 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
-import path from 'path';
-
-const POSITIONS_PATH = 'E:\\GIT\\jupiter-swing-bot\\data\\positions.json';
-const TRADES_PATH = 'E:\\GIT\\jupiter-swing-bot\\data\\trades.json';
-const WALLET_ADDRESS = '6cKATXGVd8Fu49dejBBtUgya3Bgw9xXDtUSDQs8hBpT';
+import { POSITIONS_PATH, TRADES_PATH, WALLET_ADDRESS } from '@/config';
 
 export async function GET() {
   try {
-    let positions: Array<{ token: string; entryPrice: number; amount: number; symbol: string }> = [];
+    let positions: Array<{ token: string; entryPrice: number; amount: number; symbol: string; timestamp?: number }> = [];
     let trades: Array<Record<string, unknown>> = [];
 
     try {
@@ -38,7 +34,7 @@ export async function GET() {
       { positions, trades, walletAddress: WALLET_ADDRESS },
       { headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' } }
     );
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to load trading data', positions: [], trades: [], walletAddress: WALLET_ADDRESS },
       { status: 500, headers: { 'Cache-Control': 'no-cache' } }

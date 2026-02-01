@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { execSync } from 'child_process';
+import { PM2_AGENT_NAME } from '@/config';
 
 interface LogLine {
   text: string;
@@ -13,7 +14,7 @@ function stripAnsi(str: string): string {
 
 export async function GET() {
   try {
-    const raw = execSync('pm2 logs bella --lines 15 --nostream 2>&1', {
+    const raw = execSync(`pm2 logs ${PM2_AGENT_NAME} --lines 15 --nostream 2>&1`, {
       encoding: 'utf-8',
       timeout: 5000,
     });
@@ -24,7 +25,6 @@ export async function GET() {
       .map(line => {
         const clean = stripAnsi(line).trim();
         const isErr = line.includes('|err|') || line.includes('stderr') || line.includes('Error') || line.includes('error');
-        // Try to extract timestamp
         const tsMatch = clean.match(/^(\d{4}-\d{2}-\d{2}T[\d:.]+)/);
         return {
           text: clean,

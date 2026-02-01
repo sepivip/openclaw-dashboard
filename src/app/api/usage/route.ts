@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import readline from 'readline';
-
-const SESSIONS_DIR = path.join('C:', 'Users', 'bekaz', '.openclaw', 'agents', 'main', 'sessions');
+import { SESSIONS_DIR } from '@/config';
 
 async function parseSessionCosts(filePath: string): Promise<{ totalCost: number; totalTokens: number }> {
   let totalCost = 0;
@@ -17,7 +16,6 @@ async function parseSessionCosts(filePath: string): Promise<{ totalCost: number;
       rl.on('line', (line) => {
         try {
           const obj = JSON.parse(line);
-          // Usage is inside message.usage for assistant messages
           const usage = obj?.usage || obj?.message?.usage;
           if (usage) {
             if (usage.cost?.total) {
@@ -42,14 +40,12 @@ async function parseSessionCosts(filePath: string): Promise<{ totalCost: number;
 
 export async function GET() {
   try {
-    // Count session files
     let sessionFiles: string[] = [];
     try {
       const files = fs.readdirSync(SESSIONS_DIR);
       sessionFiles = files.filter(f => f.endsWith('.jsonl'));
     } catch {}
 
-    // Parse ALL session files for total costs
     let totalCost = 0;
     let totalTokens = 0;
 

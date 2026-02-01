@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import { readFile } from 'fs/promises';
-import { join } from 'path';
-
-const TASKS_PATH = join('C:', 'Users', 'bekaz', 'clawd', 'tasks.json');
+import { TASKS_PATH } from '@/config';
 
 export const dynamic = 'force-dynamic';
 

@@ -1,5 +1,14 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
+import { execSync } from 'child_process';
+import {
+  BELLA_BIRTH,
+  BELLA_FACE_STATE,
+  WORKSPACE_DIR,
+  MEMORY_DIR,
+  POSITIONS_PATH,
+  PM2_AGENT_NAME,
+} from '@/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,27 +17,26 @@ export async function GET() {
     // Read current mood
     let mood = 'idle';
     try {
-      mood = fs.readFileSync('E:\\GIT\\bella-face\\state.txt', 'utf-8').trim();
+      mood = fs.readFileSync(BELLA_FACE_STATE, 'utf-8').trim();
     } catch { mood = 'idle'; }
 
-    // PM2 data for bella
+    // PM2 data
     let status = 'online';
     let uptime = '—';
     let memory = 0;
     let restarts = 0;
     try {
-      const { execSync } = require('child_process');
       const pm2Raw = execSync('pm2 jlist', { encoding: 'utf-8', timeout: 5000 });
       const pm2Data = JSON.parse(pm2Raw);
-      const bella = pm2Data.find((p: any) => p.name === 'bella');
-      if (bella) {
-        status = bella.pm2_env?.status || 'unknown';
-        const uptimeMs = Date.now() - (bella.pm2_env?.pm_uptime || Date.now());
+      const agent = pm2Data.find((p: any) => p.name === PM2_AGENT_NAME);
+      if (agent) {
+        status = agent.pm2_env?.status || 'unknown';
+        const uptimeMs = Date.now() - (agent.pm2_env?.pm_uptime || Date.now());
         const hours = Math.floor(uptimeMs / 3600000);
         const mins = Math.floor((uptimeMs % 3600000) / 60000);
         uptime = `${hours}h ${mins}m`;
-        memory = Math.round((bella.monit?.memory || 0) / 1024 / 1024);
-        restarts = bella.pm2_env?.restart_time || 0;
+        memory = Math.round((agent.monit?.memory || 0) / 1024 / 1024);
+        restarts = agent.pm2_env?.restart_time || 0;
       }
     } catch {
       status = 'online';
@@ -37,22 +45,19 @@ export async function GET() {
     // Count memory files for WIS stat
     let memoryCount = 0;
     try {
-      const files = fs.readdirSync('C:\\Users\\bekaz\\clawd\\memory');
+      const files = fs.readdirSync(MEMORY_DIR);
       memoryCount = files.length;
-      // Add top-level md files
-      const topFiles = fs.readdirSync('C:\\Users\\bekaz\\clawd').filter(f => f.endsWith('.md'));
+      const topFiles = fs.readdirSync(WORKSPACE_DIR).filter(f => f.endsWith('.md'));
       memoryCount += topFiles.length;
     } catch { memoryCount = 0; }
 
-    // Days alive (born Jan 24 2026)
-    const bornDate = new Date('2026-01-24T03:50:00+04:00');
-    const daysAlive = Math.floor((Date.now() - bornDate.getTime()) / 86400000);
+    // Days alive
+    const daysAlive = Math.floor((Date.now() - BELLA_BIRTH.getTime()) / 86400000);
 
     // Trading P/L for LCK stat
     let portfolioPL = 0;
     try {
-      const positions = JSON.parse(fs.readFileSync('E:\\GIT\\jupiter-swing-bot\\data\\positions.json', 'utf-8'));
-      // Simple: count open positions as luck factor
+      const positions = JSON.parse(fs.readFileSync(POSITIONS_PATH, 'utf-8'));
       const posCount = Object.keys(positions).length;
       portfolioPL = posCount > 0 ? posCount * 2 : 0;
     } catch { portfolioPL = 0; }
@@ -65,16 +70,15 @@ export async function GET() {
       restarts,
       model: 'claude-opus-4-5',
       session: 'active',
-      // RPG stats
       level: daysAlive,
       daysAlive,
       memoryCount,
       portfolioPL,
-      xp: restarts * 10 + memoryCount * 20 + daysAlive * 50, // XP formula
+      xp: restarts * 10 + memoryCount * 20 + daysAlive * 50,
     }, {
       headers: { 'Cache-Control': 'no-store' }
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({
       mood: 'idle', status: 'unknown', uptime: '—', memory: 0, restarts: 0,
       model: 'claude-opus-4-5', session: 'unknown',

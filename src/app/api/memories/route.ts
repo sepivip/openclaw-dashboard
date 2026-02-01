@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { MEMORY_DIR, WORKSPACE_DIR } from '@/config';
 
-const MEMORY_DIR = 'C:\\Users\\bekaz\\clawd\\memory';
 const EXTRA_FILES = [
-  'C:\\Users\\bekaz\\clawd\\MEMORY.md',
-  'C:\\Users\\bekaz\\clawd\\SOUL.md',
+  path.join(WORKSPACE_DIR, 'MEMORY.md'),
+  path.join(WORKSPACE_DIR, 'SOUL.md'),
 ];
 
 export async function GET() {
@@ -51,7 +51,7 @@ export async function GET() {
       { files, totalCount: files.length },
       { headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' } }
     );
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to read memories', files: [], totalCount: 0 },
       { status: 500, headers: { 'Cache-Control': 'no-cache' } }
