@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import GlassPanel from './GlassPanel';
 
 interface MemoryFile {
@@ -8,17 +8,6 @@ interface MemoryFile {
   size: number;
   modified: number;
   path: string;
-}
-
-interface Bubble {
-  x: number;
-  y: number;
-  r: number;
-  vx: number;
-  vy: number;
-  file: MemoryFile;
-  color: string;
-  borderColor: string;
 }
 
 function formatSize(bytes: number): string {
@@ -37,7 +26,7 @@ function timeAgo(ts: number): string {
   return `${days}d ago`;
 }
 
-function getColor(modified: number, files: MemoryFile[]): { fill: string; border: string } {
+function getColor(modified: number, files: MemoryFile[]): string {
   const times = files.map(f => f.modified);
   const newest = Math.max(...times);
   const oldest = Math.min(...times);
@@ -59,44 +48,196 @@ function getColor(modified: number, files: MemoryFile[]): { fill: string; border
   const g = Math.round(colors[lo].g + (colors[hi].g - colors[lo].g) * f);
   const b = Math.round(colors[lo].b + (colors[hi].b - colors[lo].b) * f);
 
-  return {
-    fill: `rgba(${r},${g},${b},0.20)`,
-    border: `rgba(${r},${g},${b},0.35)`,
-  };
+  return `rgb(${r},${g},${b})`;
 }
 
-function initBubbles(files: MemoryFile[], width: number, height: number): Bubble[] {
+/* ── Bubble View (SVG, no canvas, no physics, static pack layout) ── */
+
+interface BubbleData {
+  x: number;
+  y: number;
+  r: number;
+  file: MemoryFile;
+  color: string;
+}
+
+function packBubbles(files: MemoryFile[], width: number, height: number): BubbleData[] {
   const sizes = files.map(f => f.size);
   const maxSize = Math.max(...sizes, 1);
-  const minR = 10;
+  const minR = 12;
   const maxR = Math.min(width, height) * 0.2;
+  const cx = width / 2;
+  const cy = height / 2;
 
-  return files.map((file) => {
+  // Sort largest first for better packing
+  const sorted = [...files].sort((a, b) => b.size - a.size);
+  const placed: BubbleData[] = [];
+
+  for (const file of sorted) {
     const sizeRatio = Math.sqrt(file.size / maxSize);
     const r = minR + sizeRatio * (maxR - minR);
-    const { fill, border } = getColor(file.modified, files);
+    const color = getColor(file.modified, files);
 
-    return {
-      x: r + Math.random() * Math.max(0, width - r * 2),
-      y: r + Math.random() * Math.max(0, height - r * 2),
-      r,
-      vx: (Math.random() - 0.5) * 0.15,
-      vy: (Math.random() - 0.5) * 0.15,
-      file,
-      color: fill,
-      borderColor: border,
-    };
-  });
+    if (placed.length === 0) {
+      placed.push({ x: cx, y: cy, r, file, color });
+      continue;
+    }
+
+    // Spiral placement — find first non-overlapping spot
+    let bestX = cx, bestY = cy;
+    let found = false;
+    for (let angle = 0; angle < Math.PI * 20; angle += 0.15) {
+      const dist = 8 + angle * 3;
+      const tx = cx + Math.cos(angle) * dist;
+      const ty = cy + Math.sin(angle) * dist;
+
+      let overlaps = false;
+      for (const p of placed) {
+        const dx = tx - p.x;
+        const dy = ty - p.y;
+        if (Math.sqrt(dx * dx + dy * dy) < r + p.r + 3) {
+          overlaps = true;
+          break;
+        }
+      }
+
+      if (!overlaps && tx - r > 2 && tx + r < width - 2 && ty - r > 2 && ty + r < height - 2) {
+        bestX = tx;
+        bestY = ty;
+        found = true;
+        break;
+      }
+    }
+
+    if (!found) {
+      // Fallback — place it somewhere with mild overlap
+      bestX = cx + (Math.random() - 0.5) * width * 0.6;
+      bestY = cy + (Math.random() - 0.5) * height * 0.6;
+    }
+
+    placed.push({ x: bestX, y: bestY, r, file, color });
+  }
+
+  return placed;
 }
+
+function BubbleView({ files }: { files: MemoryFile[] }) {
+  const [bubbles, setBubbles] = useState<BubbleData[]>([]);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [dims, setDims] = useState({ w: 300, h: 200 });
+  const containerRef = useState<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (files.length === 0) return;
+    setBubbles(packBubbles(files, dims.w, dims.h));
+  }, [files, dims]);
+
+  return (
+    <div
+      className="flex-1 min-h-0 relative"
+      ref={(el) => {
+        if (el && (el.clientWidth !== dims.w || el.clientHeight !== dims.h)) {
+          setDims({ w: el.clientWidth, h: el.clientHeight });
+        }
+      }}
+    >
+      <svg width="100%" height="100%" viewBox={`0 0 ${dims.w} ${dims.h}`} className="absolute inset-0">
+        {bubbles.map((b) => {
+          const isHov = hovered === b.file.name;
+          const label = b.file.name.replace('memory/', '').replace('.md', '').replace('.json', '');
+          const maxChars = Math.floor(b.r * 0.22);
+          const display = label.length > maxChars ? label.slice(0, maxChars) + '…' : label;
+
+          return (
+            <g
+              key={b.file.name}
+              onMouseEnter={() => setHovered(b.file.name)}
+              onMouseLeave={() => setHovered(null)}
+              style={{ cursor: 'default' }}
+            >
+              {/* Outer glow */}
+              <circle
+                cx={b.x} cy={b.y} r={b.r}
+                fill={b.color}
+                opacity={isHov ? 0.35 : 0.15}
+                style={{ transition: 'opacity 0.2s' }}
+              />
+              {/* Border ring */}
+              <circle
+                cx={b.x} cy={b.y} r={b.r * 0.88}
+                fill="none"
+                stroke={b.color}
+                strokeWidth={isHov ? 1.5 : 0.5}
+                opacity={isHov ? 0.6 : 0.25}
+                style={{ transition: 'all 0.2s' }}
+              />
+              {/* Label */}
+              {b.r > 16 && (
+                <text
+                  x={b.x} y={b.y + (b.r > 28 ? -2 : 0)}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fill={isHov ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.3)'}
+                  fontSize={Math.max(7, Math.min(10, b.r * 0.26))}
+                  fontFamily="Inter, sans-serif"
+                  style={{ transition: 'fill 0.2s', pointerEvents: 'none' }}
+                >
+                  {display}
+                </text>
+              )}
+              {/* Size label on hover */}
+              {isHov && b.r > 22 && (
+                <text
+                  x={b.x} y={b.y + 10}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fill="rgba(255,255,255,0.4)"
+                  fontSize={Math.max(6, b.r * 0.2)}
+                  fontFamily="JetBrains Mono, monospace"
+                  style={{ pointerEvents: 'none' }}
+                >
+                  {formatSize(b.file.size)}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+/* ── File List View ── */
+
+function ListView({ files }: { files: MemoryFile[] }) {
+  return (
+    <div className="flex-1 min-h-0 overflow-y-auto space-y-0.5 pr-0.5">
+      {files.map((mem, i) => (
+        <div
+          key={i}
+          className="flex items-center gap-2 py-1.5 px-1.5 rounded-md hover:bg-white/[0.03] transition-colors cursor-default"
+        >
+          <div
+            className="w-1.5 h-1.5 rounded-full shrink-0"
+            style={{ backgroundColor: getColor(mem.modified, files) }}
+          />
+          <div className="flex-1 min-w-0">
+            <div className="text-[10px] text-white/50 truncate">{mem.name}</div>
+          </div>
+          <span className="text-[9px] font-mono text-white/15 shrink-0">{formatSize(mem.size)}</span>
+          <span className="text-[9px] text-white/15 shrink-0">{timeAgo(mem.modified)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ── Main Panel ── */
 
 export default function MemoriesPanel() {
   const [files, setFiles] = useState<MemoryFile[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [hoveredName, setHoveredName] = useState<string | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const bubblesRef = useRef<Bubble[]>([]);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const animRef = useRef<number>(0);
+  const [view, setView] = useState<'bubbles' | 'list'>('bubbles');
 
   useEffect(() => {
     fetch('/api/memories')
@@ -108,157 +249,30 @@ export default function MemoriesPanel() {
       .catch(() => {});
   }, []);
 
-  const simulate = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const dpr = window.devicePixelRatio || 1;
-    const W = canvas.width / dpr;
-    const H = canvas.height / dpr;
-    const bubbles = bubblesRef.current;
-
-    ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-
-    // Physics — no mouse interaction, just gentle drift
-    for (let i = 0; i < bubbles.length; i++) {
-      const b = bubbles[i];
-
-      // Bubble-bubble soft repulsion
-      for (let j = i + 1; j < bubbles.length; j++) {
-        const o = bubbles[j];
-        const dx = o.x - b.x;
-        const dy = o.y - b.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        const minDist = b.r + o.r + 3;
-
-        if (dist < minDist && dist > 0.1) {
-          const force = (minDist - dist) * 0.003;
-          const nx = dx / dist;
-          const ny = dy / dist;
-          b.vx -= nx * force;
-          b.vy -= ny * force;
-          o.vx += nx * force;
-          o.vy += ny * force;
-        }
-      }
-
-      // Center gravity
-      b.vx += (W / 2 - b.x) * 0.0001;
-      b.vy += (H / 2 - b.y) * 0.0001;
-
-      // Speed cap
-      const speed = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
-      if (speed > 0.5) {
-        b.vx = (b.vx / speed) * 0.5;
-        b.vy = (b.vy / speed) * 0.5;
-      }
-
-      b.vx *= 0.98;
-      b.vy *= 0.98;
-      b.x += b.vx;
-      b.y += b.vy;
-
-      // Hard bounds
-      if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.2; }
-      if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * 0.2; }
-      if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy) * 0.2; }
-      if (b.y > H - b.r) { b.y = H - b.r; b.vy = -Math.abs(b.vy) * 0.2; }
-    }
-
-    // Draw
-    for (const b of bubbles) {
-      const isHovered = hoveredName === b.file.name;
-
-      // Glow
-      const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-      grad.addColorStop(0, isHovered ? b.borderColor : b.color);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      // Border
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r * 0.9, 0, Math.PI * 2);
-      ctx.strokeStyle = isHovered ? b.borderColor : b.color;
-      ctx.lineWidth = isHovered ? 1.5 : 0.5;
-      ctx.stroke();
-
-      // Label
-      if (b.r > 18) {
-        ctx.fillStyle = isHovered ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.3)';
-        ctx.font = `${Math.max(7, Math.min(10, b.r * 0.28))}px "Inter", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        const label = b.file.name.replace('memory/', '').replace('.md', '').replace('.json', '');
-        const maxChars = Math.floor(b.r * 0.2);
-        ctx.fillText(label.length > maxChars ? label.slice(0, maxChars) + '…' : label, b.x, b.y);
-      }
-    }
-
-    ctx.restore();
-    animRef.current = requestAnimationFrame(simulate);
-  }, [hoveredName]);
-
-  // Init
-  useEffect(() => {
-    if (files.length === 0 || !containerRef.current) return;
-
-    const rect = containerRef.current.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-    canvas.style.width = `${rect.width}px`;
-    canvas.style.height = `${rect.height}px`;
-
-    bubblesRef.current = initBubbles(files, rect.width, rect.height);
-    animRef.current = requestAnimationFrame(simulate);
-    return () => cancelAnimationFrame(animRef.current);
-  }, [files, simulate]);
-
   const totalSize = files.reduce((acc, f) => acc + f.size, 0);
 
   return (
     <GlassPanel className="h-full overflow-hidden flex flex-col" title="🧠 Memories">
-      {/* Bubble map — top section */}
-      <div
-        ref={containerRef}
-        className="h-[45%] shrink-0 relative overflow-hidden rounded-lg"
-      >
-        <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none" />
-      </div>
-
-      {/* File list — bottom section */}
-      <div className="flex-1 min-h-0 mt-2 overflow-y-auto space-y-0.5">
-        {files.map((mem, i) => (
-          <div
-            key={i}
-            className="flex items-center gap-2 py-1 px-1.5 rounded-md transition-colors cursor-default"
+      {/* View toggle */}
+      <div className="flex items-center gap-1 mb-2">
+        {(['bubbles', 'list'] as const).map((v) => (
+          <button
+            key={v}
+            onClick={() => setView(v)}
+            className="px-2 py-0.5 rounded text-[9px] uppercase tracking-wider transition-all"
             style={{
-              backgroundColor: hoveredName === mem.name ? 'rgba(167,139,250,0.06)' : 'transparent',
+              color: view === v ? '#A78BFA' : 'rgba(255,255,255,0.2)',
+              backgroundColor: view === v ? 'rgba(167,139,250,0.10)' : 'transparent',
+              border: `1px solid ${view === v ? 'rgba(167,139,250,0.20)' : 'rgba(255,255,255,0.04)'}`,
             }}
-            onMouseEnter={() => setHoveredName(mem.name)}
-            onMouseLeave={() => setHoveredName(null)}
           >
-            <div
-              className="w-1.5 h-1.5 rounded-full shrink-0"
-              style={{ backgroundColor: getColor(mem.modified, files).border }}
-            />
-            <div className="flex-1 min-w-0">
-              <div className="text-[10px] text-white/50 truncate">{mem.name}</div>
-            </div>
-            <span className="text-[9px] font-mono text-white/15 shrink-0">{formatSize(mem.size)}</span>
-            <span className="text-[9px] text-white/15 shrink-0">{timeAgo(mem.modified)}</span>
-          </div>
+            {v === 'bubbles' ? '◉ Map' : '≡ List'}
+          </button>
         ))}
       </div>
+
+      {/* Active view */}
+      {view === 'bubbles' ? <BubbleView files={files} /> : <ListView files={files} />}
 
       {/* Footer */}
       <div className="mt-2 pt-2 border-t border-white/[0.04] flex items-center justify-between">
