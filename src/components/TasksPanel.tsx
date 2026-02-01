@@ -45,11 +45,10 @@ function TaskCard({ task, compact = false }: { task: Task; compact?: boolean }) 
 
   return (
     <div
-      className="group relative rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.01]"
+      className="relative rounded-lg overflow-hidden"
       style={{
         background: st.bg,
         border: `1px solid ${st.border}`,
-        boxShadow: `0 0 20px ${st.glow}, inset 0 1px 0 rgba(255,255,255,0.03)`,
       }}
     >
       {/* Top accent line */}
@@ -58,7 +57,7 @@ function TaskCard({ task, compact = false }: { task: Task; compact?: boolean }) 
         style={{ background: `linear-gradient(90deg, transparent, ${st.color}40, transparent)` }}
       />
 
-      <div className={`${compact ? 'p-2.5' : 'p-3'}`}>
+      <div className={`${compact ? 'px-2.5 py-2' : 'px-3 py-2.5'}`}>
         {/* Header */}
         <div className="flex items-center gap-2.5">
           <span className={`${compact ? 'text-xs' : 'text-sm'} shrink-0`}>{task.icon}</span>
@@ -131,22 +130,8 @@ function TaskCard({ task, compact = false }: { task: Task; compact?: boolean }) 
         )}
 
         {/* Footer */}
-        <div className="flex items-center justify-between mt-2">
-          <div className="flex items-center gap-1.5">
-            {['high', 'medium', 'low'].map((p, i) => (
-              <div
-                key={p}
-                className="w-1 h-1 rounded-full"
-                style={{
-                  backgroundColor: i < (['high', 'medium', 'low'].indexOf(task.priority) + 1 <= i + 1 ? 0 : 3)
-                    ? 'rgba(255,255,255,0.08)'
-                    : task.priority === 'high' ? '#F87171' : task.priority === 'medium' ? '#FBBF24' : '#71717A',
-                  opacity: ['high', 'medium', 'low'].indexOf(task.priority) <= i ? 0.3 : 1,
-                }}
-              />
-            ))}
-            <span className="text-[8px] text-white/15 uppercase tracking-wider ml-0.5">{task.priority}</span>
-          </div>
+        <div className="flex items-center justify-between mt-1.5">
+          <span className="text-[8px] text-white/20 uppercase tracking-wider">{task.priority}</span>
           <span className="text-[9px] font-mono text-white/15">{timeAgo(task.updated)}</span>
         </div>
       </div>
@@ -174,7 +159,7 @@ export default function TasksPanel() {
 
   return (
     <GlassPanel className="h-full overflow-hidden flex flex-col" title="⚔️ Active Quests">
-      <div className="space-y-2 overflow-y-auto flex-1 min-h-0 pr-0.5">
+      <div className="space-y-1.5 overflow-y-auto flex-1 min-h-0 pr-0.5">
         {active.length === 0 && done.length === 0 && (
           <div className="flex flex-col items-center justify-center py-6 text-white/15">
             <span className="text-2xl mb-2">🏰</span>
