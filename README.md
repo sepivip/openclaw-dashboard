@@ -4,9 +4,6 @@
 
 A full-screen, real-time command center that turns your AI agent's internals into a gorgeous cyberpunk HUD. RPG character card, Battle Pass achievements, live trading portfolio, CRT terminal feed, memory bubble map, and more — all in one glance.
 
-<!-- TODO: Replace with actual screenshot -->
-![OpenClaw Dashboard](https://via.placeholder.com/1200x700/0d0d0d/a855f7?text=OPENCLAW+DASHBOARD+SCREENSHOT)
-
 ---
 
 ## Features
