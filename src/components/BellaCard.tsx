@@ -61,6 +61,7 @@ export default function BellaCard() {
   const [data, setData] = useState<BellaState | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [confirmAction, setConfirmAction] = useState<string | null>(null);
+  const [showLegend, setShowLegend] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -139,13 +140,19 @@ export default function BellaCard() {
             </div>
             <div>
               <div className="text-xs text-white/80 font-medium leading-none">Bella</div>
-              <div className="text-[10px]" style={{ color: config.color }}>{config.label}</div>
+              <div className="text-[9px] text-[#71717A] italic">AI Companion · Synthetic Girlfriend</div>
             </div>
           </div>
           <div className="text-right">
-            <div className="text-[10px] text-[#71717A]">Level</div>
+            <div className="text-[10px] text-[#71717A]">Lv.</div>
             <div className="text-lg font-mono font-bold text-white/80 leading-none">{level}</div>
           </div>
+        </div>
+
+        {/* Mood + Class */}
+        <div className="flex items-center justify-between text-[10px]">
+          <span style={{ color: config.color }}>{config.emoji} {config.label}</span>
+          <span className="text-[#71717A]">Born: Jan 24, 2026</span>
         </div>
 
         {/* HP / MP / XP bars */}
@@ -168,6 +175,26 @@ export default function BellaCard() {
             <span className="text-[11px] font-mono text-white/70 font-medium">{data.memory}MB</span>
           </div>
         </div>
+
+        {/* Legend toggle */}
+        <button 
+          onClick={() => setShowLegend(!showLegend)}
+          className="text-[9px] font-mono text-[#3F3F46] hover:text-[#71717A] transition-colors self-end"
+        >
+          {showLegend ? '▾ hide legend' : '▸ legend'}
+        </button>
+        {showLegend && (
+          <div className="text-[9px] font-mono text-[#3F3F46] space-y-0.5 pb-1">
+            <div>HP — system health (uptime)</div>
+            <div>MP — API budget remaining</div>
+            <div>XP — earned from tasks & memories</div>
+            <div>STR — tasks & restarts survived</div>
+            <div>INT — model tier (opus=18)</div>
+            <div>WIS — total memory files</div>
+            <div>DEX — response speed</div>
+            <div>LCK — portfolio luck 🍀</div>
+          </div>
+        )}
 
         {/* Control buttons */}
         <div className="mt-auto pt-2 border-t border-white/[0.04]">
