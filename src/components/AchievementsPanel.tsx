@@ -58,12 +58,12 @@ export default function AchievementsPanel() {
     <GlassPanel className="h-full flex flex-col" title="Achievements">
       <div ref={panelRef} className="flex-1 min-h-0 flex flex-col relative">
         {/* Category tabs */}
-        <div className="flex gap-0.5 mb-2 overflow-x-auto scrollbar-none">
+        <div className="flex gap-1 mb-2 overflow-x-auto scrollbar-none">
           {CATEGORIES.map(cat => (
             <button
               key={cat}
               onClick={() => setActiveTab(cat)}
-              className={`text-[7px] font-mono px-1 py-0.5 rounded shrink-0 transition-all ${
+              className={`text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 transition-all ${
                 activeTab === cat
                   ? 'bg-white/[0.1] text-white/70'
                   : 'text-[#3F3F46] hover:text-white/40'
@@ -97,7 +97,7 @@ export default function AchievementsPanel() {
                         : '1px solid rgba(255,255,255,0.03)',
                     }}
                   >
-                    <span className={`text-xs ${a.unlocked ? '' : 'opacity-20 grayscale'}`}>
+                    <span className={`text-sm ${a.unlocked ? '' : 'opacity-20 grayscale'}`}>
                       {a.unlocked ? a.emoji : '🔒'}
                     </span>
                   </div>
@@ -131,11 +131,11 @@ export default function AchievementsPanel() {
                   boxShadow: a.unlocked ? `0 0 12px ${tierColor}15` : 'none',
                 }}
               >
-                <div className="text-[9px] font-medium text-white/80">
+                <div className="text-[11px] font-medium text-white/80">
                   {a.emoji} {a.unlocked ? a.name : '???'}
                 </div>
-                <div className="text-[8px] text-white/40">{a.unlocked ? a.description : 'Locked'}</div>
-                <div className="text-[7px] mt-0.5" style={{ color: a.unlocked ? tierColor : '#3F3F46' }}>
+                <div className="text-[10px] text-white/40">{a.unlocked ? a.description : 'Locked'}</div>
+                <div className="text-[9px] mt-0.5" style={{ color: a.unlocked ? tierColor : '#3F3F46' }}>
                   {a.tier.toUpperCase()}
                 </div>
               </div>
