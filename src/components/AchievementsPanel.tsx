@@ -8,51 +8,107 @@ interface Achievement {
   name: string;
   emoji: string;
   description: string;
+  category: string;
+  tier: 'bronze' | 'silver' | 'gold' | 'diamond';
   unlocked: boolean;
-  unlockedAt?: string;
 }
+
+const TIER_COLORS: Record<string, string> = {
+  bronze: '#CD7F32',
+  silver: '#C0C0C0',
+  gold: '#FFD700',
+  diamond: '#B9F2FF',
+};
+
+const CATEGORIES = ['ALL', 'SURVIVAL', 'RESILIENCE', 'MEMORY', 'TRADING', 'BUILDING', 'SOCIAL', 'LEGENDARY'];
 
 export default function AchievementsPanel() {
   const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [unlockedCount, setUnlockedCount] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
+  const [activeTab, setActiveTab] = useState('ALL');
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   useEffect(() => {
     fetch('/api/achievements')
       .then(res => res.json())
-      .then(d => setAchievements(d.achievements || []))
+      .then(d => {
+        setAchievements(d.achievements || []);
+        setUnlockedCount(d.unlockedCount || 0);
+        setTotalCount(d.totalCount || 0);
+      })
       .catch(() => setAchievements([]));
   }, []);
 
-  const unlocked = achievements.filter(a => a.unlocked).length;
-  const total = achievements.length;
+  const filtered = activeTab === 'ALL' ? achievements : achievements.filter(a => a.category === activeTab);
 
   return (
     <GlassPanel className="h-full flex flex-col" title="Achievements">
+      {/* Category tabs */}
+      <div className="flex gap-1 mb-2 flex-wrap">
+        {CATEGORIES.map(cat => (
+          <button
+            key={cat}
+            onClick={() => setActiveTab(cat)}
+            className={`text-[8px] font-mono px-1.5 py-0.5 rounded transition-all ${
+              activeTab === cat
+                ? 'bg-white/[0.12] text-white/80 border border-white/[0.15]'
+                : 'text-[#3F3F46] hover:text-white/50 border border-transparent'
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      {/* Achievement grid */}
       <div className="flex-1 min-h-0 overflow-y-auto">
-        <div className="grid grid-cols-3 gap-2">
-          {achievements.map(a => (
-            <div
-              key={a.id}
-              className={`flex flex-col items-center text-center p-2 rounded-lg ${
-                a.unlocked
-                  ? 'bg-white/[0.04]'
-                  : 'bg-white/[0.01] opacity-40'
-              }`}
-              title={a.unlocked ? a.description : 'Locked'}
-            >
-              <span className={`text-lg ${a.unlocked ? '' : 'grayscale'}`}>
-                {a.unlocked ? a.emoji : '🔒'}
-              </span>
-              <span className={`text-[9px] mt-0.5 leading-tight ${
-                a.unlocked ? 'text-white/70' : 'text-white/20'
-              }`}>
-                {a.unlocked ? a.name : '???'}
-              </span>
-            </div>
-          ))}
+        <div className="grid grid-cols-8 gap-1">
+          {filtered.map(a => {
+            const tierColor = TIER_COLORS[a.tier] || '#71717A';
+            const isHovered = hoveredId === a.id;
+            return (
+              <div
+                key={a.id}
+                className="relative"
+                onMouseEnter={() => setHoveredId(a.id)}
+                onMouseLeave={() => setHoveredId(null)}
+              >
+                <div
+                  className={`w-full aspect-square rounded flex items-center justify-center transition-all cursor-default ${
+                    a.unlocked
+                      ? 'bg-white/[0.06]'
+                      : 'bg-white/[0.02]'
+                  }`}
+                  style={{
+                    border: a.unlocked
+                      ? `1px solid ${tierColor}50`
+                      : '1px solid rgba(255,255,255,0.03)',
+                  }}
+                >
+                  <span className={`text-xs ${a.unlocked ? '' : 'opacity-20 grayscale'}`}>
+                    {a.unlocked ? a.emoji : '🔒'}
+                  </span>
+                </div>
+                {/* Tooltip */}
+                {isHovered && (
+                  <div className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 rounded-md bg-[#18181B]/95 border border-white/[0.1] whitespace-nowrap pointer-events-none">
+                    <div className="text-[9px] font-medium text-white/80">{a.unlocked ? a.name : '???'}</div>
+                    <div className="text-[8px] text-white/40">{a.unlocked ? a.description : 'Locked'}</div>
+                    {a.unlocked && (
+                      <div className="text-[7px] mt-0.5" style={{ color: tierColor }}>{a.tier.toUpperCase()}</div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
-      <div className="mt-2 pt-2 border-t border-white/[0.06] text-[10px] font-[family-name:var(--font-jetbrains-mono)] text-[#3F3F46] text-center">
-        {unlocked}/{total} unlocked
+
+      {/* Counter */}
+      <div className="mt-2 pt-2 border-t border-white/[0.06] text-[10px] font-mono text-[#3F3F46] text-center">
+        {unlockedCount}/{totalCount} unlocked
       </div>
     </GlassPanel>
   );

@@ -61,7 +61,6 @@ export default function BellaCard() {
   const [data, setData] = useState<BellaState | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [confirmAction, setConfirmAction] = useState<string | null>(null);
-  const [showLegend, setShowLegend] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -100,20 +99,17 @@ export default function BellaCard() {
   const config = moodConfig[mood] || moodConfig.idle;
 
   // RPG stat calculations
-  const intStat = 18; // Opus = 18
+  const intStat = 18;
   const wisStat = Math.min(Math.floor((data?.memoryCount || 0) / 2), 20);
   const lckStat = Math.min(5 + (data?.portfolioPL || 0), 20);
   const strStat = Math.min(Math.floor((data?.restarts || 0) / 10) + 5, 20);
-  const dexStat = 14; // fast response
+  const dexStat = 14;
 
-  // XP and level
   const level = data?.level || 1;
   const xp = data?.xp || 0;
   const xpForNext = level * 500;
   
-  // HP = uptime health (100 if online)
   const hp = data?.status === 'online' ? 95 : 0;
-  // MP = rough budget estimate
   const mp = 72;
 
   if (!data) {
@@ -129,30 +125,32 @@ export default function BellaCard() {
   return (
     <GlassPanel className="h-full flex flex-col" title="Bella">
       <div className="flex-1 flex flex-col gap-2 min-h-0">
-        {/* Header: Name + Level + Mood */}
+        {/* Header: Avatar + Name + Level */}
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <div 
-              className="w-8 h-8 rounded-full flex items-center justify-center"
-              style={{ backgroundColor: config.color + '20', border: `1px solid ${config.color}40` }}
+              className="w-11 h-11 rounded-full flex items-center justify-center"
+              style={{ backgroundColor: config.color + '20', border: `2px solid ${config.color}60` }}
             >
-              <span className="text-sm">{config.emoji}</span>
+              <span className="text-xl">{config.emoji}</span>
             </div>
             <div>
-              <div className="text-xs text-white/80 font-medium leading-none">Bella</div>
-              <div className="text-[9px] text-[#71717A] italic">AI Companion · Synthetic Girlfriend</div>
+              <div className="text-sm text-white font-semibold leading-none">Bella</div>
+              <div className="text-[10px] text-white/40 italic mt-0.5">AI Companion · Synthetic Girlfriend</div>
             </div>
           </div>
-          <div className="text-right">
-            <div className="text-[10px] text-[#71717A]">Lv.</div>
-            <div className="text-lg font-mono font-bold text-white/80 leading-none">{level}</div>
+          <div className="text-right flex flex-col items-center">
+            <div className="text-[9px] text-[#71717A] uppercase tracking-wider">Level</div>
+            <div className="text-3xl font-mono font-black text-white leading-none">{level}</div>
           </div>
         </div>
 
-        {/* Mood + Class */}
-        <div className="flex items-center justify-between text-[10px]">
-          <span style={{ color: config.color }}>{config.emoji} {config.label}</span>
-          <span className="text-[#71717A]">Born: Jan 24, 2026</span>
+        {/* Mood + Born date */}
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-medium" style={{ color: config.color }}>
+            <span className="text-base mr-1">{config.emoji}</span>{config.label}
+          </span>
+          <span className="text-white/50 font-mono text-[11px]">🎂 Born Jan 24, 2026</span>
         </div>
 
         {/* HP / MP / XP bars */}
@@ -176,25 +174,19 @@ export default function BellaCard() {
           </div>
         </div>
 
-        {/* Legend toggle */}
-        <button 
-          onClick={() => setShowLegend(!showLegend)}
-          className="text-[9px] font-mono text-[#3F3F46] hover:text-[#71717A] transition-colors self-end"
-        >
-          {showLegend ? '▾ hide legend' : '▸ legend'}
-        </button>
-        {showLegend && (
-          <div className="text-[9px] font-mono text-[#3F3F46] space-y-0.5 pb-1">
-            <div>HP — system health (uptime)</div>
-            <div>MP — API budget remaining</div>
-            <div>XP — earned from tasks & memories</div>
-            <div>STR — tasks & restarts survived</div>
-            <div>INT — model tier (opus=18)</div>
-            <div>WIS — total memory files</div>
-            <div>DEX — response speed</div>
-            <div>LCK — portfolio luck 🍀</div>
+        {/* Legend — always visible */}
+        <div className="text-[9px] font-mono text-[#3F3F46] space-y-0.5 pt-1 border-t border-white/[0.04]">
+          <div className="grid grid-cols-2 gap-x-2">
+            <span>HP — uptime health</span>
+            <span>STR — restarts survived</span>
+            <span>MP — API budget</span>
+            <span>INT — model tier</span>
+            <span>XP — tasks & memories</span>
+            <span>WIS — memory files</span>
+            <span>DEX — response speed</span>
+            <span>LCK — portfolio luck</span>
           </div>
-        )}
+        </div>
 
         {/* Control buttons */}
         <div className="mt-auto pt-2 border-t border-white/[0.04]">
